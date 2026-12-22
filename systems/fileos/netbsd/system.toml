@@ -31,5 +31,5 @@ allow_intx_fallback = true
 [smoke]
 mode = "agent"
 agent_path = "exec:uname -sr"
-agent_marker = "FileOS"
+agent_marker = "NetBSD"
 timeout_sec = 300
