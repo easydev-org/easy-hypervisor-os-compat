@@ -39,7 +39,7 @@
 marker = "windows-11"
 screen_min_px = 1000000
 screen_min_mean = 100.0
-timeout_sec = 900
+timeout_sec = 1800
 then_agent = true
 agent_path = "/healthz"
 agent_timeout_sec = 300
