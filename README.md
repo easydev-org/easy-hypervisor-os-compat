@@ -10,7 +10,8 @@ qemu anywhere** — and a per-system smoke assertion proves the guest came up.
   * `[machine]` the exact `ehyp` machine TOML (`{disk}`, `{work}`, `{serial_log}` and `{<extra-key>}`
     placeholders are substituted at run time),
   * `[smoke]` what proves the guest booted: a serial marker, the VGA text buffer, a screen predicate
-    (non-black pixels / brightness / white fraction), and/or the reverse `easyvm-agent` channel.
+    (non-black pixels / brightness / white fraction), OCR of the VGA screen (`mode = "ocr"` via
+    tesseract), and/or the reverse `easyvm-agent` channel.
 * `scripts/run_one.py` — generic runner: pull artifact from GHCR (resumable), unpack
   tar/zstd/qcow2/raw, render the TOML, start `ehyp serve`, poll the assertion, collect evidence.
 * `scripts/pull-artifact.sh` — resumable OCI blob download (Range requests).
