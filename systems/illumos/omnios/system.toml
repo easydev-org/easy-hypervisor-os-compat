@@ -32,7 +32,8 @@ allow_intx_fallback = true
 '''
 
 [smoke]
-mode = "serial"
-marker = "omnios console login:"
+# qemu smoke asserts on the VGA text screen (1024x768), not serial (kernel hands console to VGA).
+mode = "ocr"
+marker = "omnios console login|console login"
 timeout_sec = 600
 screenshot = true

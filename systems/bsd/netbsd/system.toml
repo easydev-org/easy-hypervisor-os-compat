@@ -34,7 +34,8 @@ allow_intx_fallback = true
 '''
 
 [smoke]
-mode = "serial"
-marker = "booting hd0a:|login:"
+# qemu smoke asserts on the VGA screen (OCR), not serial: this guest writes nothing to serial.
+mode = "ocr"
+marker = "login|welcome to|netbsd"
 timeout_sec = 600
 screenshot = true

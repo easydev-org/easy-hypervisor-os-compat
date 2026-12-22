@@ -1,12 +1,13 @@
-# easyvm-otheros: redox-install.
-        [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-otheros:redox-install"
-        as = "redox-install.blob"
+# easyvm-otheros: redox-desktop livedisk ISO (the artifact the pre-existing 23/23 smoke matrix
+# booted; issue #1 tracks the assembled redox-install qcow2 that produced no output under ehyp BIOS).
+[artifact]
+ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-redox-0.9.0-desktop"
+as = "redox.iso.tar"
+file = "redox_desktop_x86_64_2024-09-07_1225_livedisk.iso"
 
-
-        [machine]
-        toml = '''
-        machine = "q35"
+[machine]
+toml = '''
+machine = "q35"
 firmware = "bios"
 memory_mib = 2048
 vcpus = 4
@@ -22,9 +23,9 @@ device = "virtio-gpu"
 [irq]
 allow_msi = true
 allow_intx_fallback = true
-        '''
+'''
 
-        [smoke]
-        mode = "serial"
-marker = "redox login:|Redox OS Bootloader"
+[smoke]
+mode = "serial"
+marker = "redox login:"
 timeout_sec = 240

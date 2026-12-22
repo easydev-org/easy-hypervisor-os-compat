@@ -20,7 +20,8 @@ Manifest (systems/<id>/system.toml):
   toml = ''' ... ehyp machine TOML with {disk}, {work}, {serial_log}, {<extra-key>} ... '''
 
   [smoke]
-  mode = "serial" | "text" | "screen" | "agent"
+  mode = "serial" | "text" | "screen" | "ocr" | "agent"
+  # ocr: read screen.png, run tesseract, match marker regex (for guests whose console is VGA)
   marker = "regex"              # serial/text/agent output match
   timeout_sec = 180
   key = "ret"                   # optional key injection in screen mode
@@ -272,6 +273,23 @@ def main() -> int:
                     txt = serial.read_bytes().replace(b"\x00", b"").replace(b"\r", b"\n").decode("utf-8", "replace")
                     if marker and re.search(marker, txt):
                         passed, info = True, f"serial matched {marker!r}"
+            elif mode == "ocr":
+                png = work / "screen.png"
+                if get_png(port, png):
+                    if int(elapsed) % 20 == 0:
+                        try:
+                            r = subprocess.run(["tesseract", str(png), "stdout", "--psm", "6"],
+                                               capture_output=True, text=True, timeout=30)
+                            txt = r.stdout
+                            (work / "screen.txt").write_text(txt)
+                            if marker and re.search(marker, txt, re.I):
+                                passed, info = True, f"ocr matched {marker!r}"
+                            else:
+                                last = "ocr: " + " ".join(txt.split())[:200]
+                        except Exception as e:  # noqa: BLE001
+                            info = f"ocr error: {e}"
+                if not passed and int(elapsed) % 20 == 0:
+                    print(f"  [{elapsed:.0f}s] waiting (ocr)...", flush=True)
             elif mode == "text":
                 txt = get_text(port, "/api/text")
                 if marker and re.search(marker, txt):
