@@ -37,7 +37,8 @@ allow_intx_fallback = true
 
 [smoke]
 # qemu smoke asserts on the VGA screen (OCR), not serial: this guest writes nothing to serial.
-mode = "ocr"
-marker = "login|welcome to|netbsd"
+# ehyp's /api/text decodes the VGA text buffer at 0xB8000 (mode 3), which is what BIOS/NetBSD uses.
+mode = "text"
+marker = "login|Welcome to|NetBSD|booting hd0a"
 timeout_sec = 600
 screenshot = true
