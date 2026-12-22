@@ -1,0 +1,32 @@
+# easyvm-otheros: haiku-install.
+        [artifact]
+        ghcr = "ghcr.io/easydev-org/easyvm-otheros:haiku-install"
+        as = "haiku-install.blob"
+
+
+        [machine]
+        toml = '''
+        machine = "i440fx"
+firmware = "bios"
+memory_mib = 3072
+vcpus = 1
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+        '''
+
+        [smoke]
+        mode = "screen"
+screen_min_px = 100000
+timeout_sec = 240

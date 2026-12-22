@@ -1,0 +1,30 @@
+# easyvm-otheros: redox-install.
+        [artifact]
+        ghcr = "ghcr.io/easydev-org/easyvm-otheros:redox-install"
+        as = "redox-install.blob"
+
+
+        [machine]
+        toml = '''
+        machine = "q35"
+firmware = "bios"
+memory_mib = 2048
+vcpus = 4
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[storage]
+controller = "ahci"
+[display]
+device = "virtio-gpu"
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+        '''
+
+        [smoke]
+        mode = "serial"
+marker = "redox login:|Redox OS Bootloader"
+timeout_sec = 240

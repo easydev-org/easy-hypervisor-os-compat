@@ -1,0 +1,34 @@
+# easyvm-otheros: reactos-install.
+        [artifact]
+        ghcr = "ghcr.io/easydev-org/easyvm-otheros:reactos-install"
+        as = "reactos-install.blob"
+
+
+        [machine]
+        toml = '''
+        machine = "q35"
+firmware = "bios"
+memory_mib = 1024
+vcpus = 1
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+[acpi]
+bios_rsdp_loader = true
+        '''
+
+        [smoke]
+        mode = "screen"
+screen_min_px = 100000
+timeout_sec = 240

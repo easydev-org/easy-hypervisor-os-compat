@@ -1,0 +1,144 @@
+name: smoke
+
+# Boot every published OS disk with easy-hypervisor (ehyp serve) and assert the per-system smoke.
+# No qemu is installed or used anywhere: the only VMM in this workflow is ehyp.
+on:
+  workflow_dispatch:
+    inputs:
+      system:
+        description: "one system id, e.g. linux/ubuntu or microvm/alpine-minimal (blank = all match)"
+        required: false
+        default: ""
+      group:
+        description: "one group: linux, bsd, illumos, windows, macos, android, otheros, microvm, fileos"
+        required: false
+        default: ""
+      ehyp_ref:
+        description: "easy-hypervisor git ref to build when ehyp_release is empty"
+        required: false
+        default: "main"
+      ehyp_release:
+        description: "easy-hypervisor release tag (empty = build from ehyp_ref)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: smoke-${{ github.ref }}-${{ inputs.system || inputs.group || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      systems: ${{ steps.list.outputs.systems }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, pathlib
+          root = pathlib.Path("systems")
+          ids = sorted(str(p.parent.relative_to(root)) for p in root.rglob("system.toml"))
+          s = os.environ.get("IN_SYSTEM", "")
+          g = os.environ.get("IN_GROUP", "")
+          if s:
+              ids = [i for i in ids if i == s]
+          if g:
+              ids = [i for i in ids if i.split("/")[0] == g]
+          print("systems=" + json.dumps(ids))
+          print("count=" + str(len(ids)))
+          EOF
+        env:
+          IN_SYSTEM: ${{ inputs.system }}
+          IN_GROUP: ${{ inputs.group }}
+
+  ehyp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the static ehyp binary
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EHYP_REF: ${{ inputs.ehyp_ref || 'main' }}
+          EHYP_RELEASE: ${{ inputs.ehyp_release }}
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-ehyp.sh "$RUNNER_TEMP/ehyp"
+          "$RUNNER_TEMP/ehyp/ehyp" --help | head -3 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ehyp-bin
+          path: ${{ runner.temp }}/ehyp/ehyp
+          retention-days: 3
+
+  smoke:
+    needs: [plan, ehyp]
+    if: ${{ needs.plan.outputs.systems != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        system: ${{ fromJson(needs.plan.outputs.systems) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: enable /dev/kvm
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+          sudo modprobe kvm_intel 2>/dev/null || sudo modprobe kvm_amd 2>/dev/null || true
+          test -c /dev/kvm || { echo "::error::/dev/kvm missing"; exit 1; }
+          sudo chmod 666 /dev/kvm || true
+          ls -l /dev/kvm
+
+      - name: apt deps (no qemu)
+        run: |
+          set -euo pipefail
+          sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/azure* || true
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends zstd ovmf seabios python3-pil python3-numpy tesseract-ocr >/dev/null
+          ls -l /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/seabios/bios.bin
+
+      - name: download the ehyp binary
+        uses: actions/download-artifact@v4
+        with:
+          name: ehyp-bin
+          path: ${{ runner.temp }}/ehyp
+
+      - name: smoke ${{ matrix.system }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EHYP_BIN: ${{ runner.temp }}/ehyp/ehyp
+          WORK: ${{ runner.temp }}/work
+          CACHE: "1"
+        run: |
+          set -euo pipefail
+          chmod +x "$EHYP_BIN"
+          bash scripts/smoke.sh "${{ matrix.system }}"
+
+      - name: upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.system }}
+          path: |
+            ${{ runner.temp }}/work/${{ matrix.system }}/serial.log
+            ${{ runner.temp }}/work/${{ matrix.system }}/screen.png
+            ${{ runner.temp }}/work/${{ matrix.system }}/serve.log
+            ${{ runner.temp }}/work/${{ matrix.system }}/machine.toml
+            ${{ runner.temp }}/work/${{ matrix.system }}/verdict.json
+            ${{ runner.temp }}/work/${{ matrix.system }}/result.json
+          if-no-files-found: ignore
+          retention-days: 14

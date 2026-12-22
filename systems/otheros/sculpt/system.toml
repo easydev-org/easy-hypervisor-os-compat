@@ -1,0 +1,35 @@
+# easyvm-otheros: disk-sculpt-26.10.
+        [artifact]
+        ghcr = "ghcr.io/easydev-org/easyvm-otheros:disk-sculpt-26.10"
+        as = "disk-sculpt-26.10.blob"
+        file = "sculpt-26-10.img"
+
+
+        [machine]
+        toml = '''
+        machine = "q35"
+firmware = "bios"
+memory_mib = 1024
+vcpus = 2
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[acpi]
+layout = "sculpt"
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+        '''
+
+        [smoke]
+        mode = "screen"
+screen_min_px = 100000
+timeout_sec = 200

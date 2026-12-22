@@ -1,0 +1,31 @@
+# easyvm-otheros: iso-9front-11952.
+        [artifact]
+        ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-9front-11952"
+        as = "iso-9front-11952.blob"
+        file = "9front-11952.amd64.iso"
+
+
+        [machine]
+        toml = '''
+        machine = "q35"
+firmware = "bios"
+memory_mib = 2048
+vcpus = 1
+work_dir = "{work}"
+serial_log = "{serial_log}"
+cdroms = ["{disk}"]
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 640
+height = 480
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+        '''
+
+        [smoke]
+        mode = "text"
+marker = "bootargs"
+timeout_sec = 150

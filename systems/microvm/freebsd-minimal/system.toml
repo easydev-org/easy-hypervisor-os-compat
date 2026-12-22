@@ -1,0 +1,35 @@
+# easyvm-microvm: freebsd-minimal (freebsd-kern.bin + rootfs-freebsd-minimal-disk), acpi=off.
+[artifact]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-freebsd-minimal-disk"
+as = "rootfs-freebsd.zst"
+decompress = "zstd"
+
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:freebsd-kern.bin"
+as = "freebsd-kern.bin"
+key = "kernel"
+
+[machine]
+toml = '''
+machine = "microvm"
+irqchip = "split"
+memory_mib = 1024
+vcpus = 2
+kernel = "{kernel}"
+cmdline = "console=comconsole vfs.root.mountfrom=ufs:/dev/vtbd0"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[acpi]
+tables = false
+[network]
+device = "virtio-net"
+mac = "52:54:00:56:4d:01"
+'''
+
+[smoke]
+mode = "serial"
+marker = "FreeBSD|Mounting late filesystems"
+timeout_sec = 240

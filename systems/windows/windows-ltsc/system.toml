@@ -1,0 +1,45 @@
+# easyvm-windows: windows-ltsc (ehyp-compatible published disk; INTx fallback + MSI-X required).
+        [artifact]
+        ghcr = "ghcr.io/easydev-org/easyvm-windows:windows-ltsc"
+        as = "windows-ltsc.blob"
+
+        [machine]
+        toml = '''
+        machine = "q35"
+        firmware = "ovmf"
+        memory_mib = 4096
+        vcpus = 2
+        irqchip = "kernel"
+        work_dir = "{work}"
+        serial_log = "{serial_log}"
+        [[disks]]
+        path = "{disk}"
+        overlay = false
+        [storage]
+        controller = "virtio-blk"
+        [display]
+        device = "stdvga"
+        width = 1024
+        height = 768
+        [network]
+        device = "virtio-net"
+        mac = "52:54:00:56:4d:01"
+        [input]
+        xhci = true
+        [irq]
+        allow_msi = true
+        allow_intx_fallback = true
+        [acpi]
+        cpus = true
+        madt_qemu = true
+        '''
+
+        [smoke]
+        mode = "screen"
+marker = "windows-ltsc"
+screen_min_px = 1000000
+screen_min_mean = 135.0
+timeout_sec = 900
+then_agent = true
+agent_path = "/healthz"
+agent_timeout_sec = 300

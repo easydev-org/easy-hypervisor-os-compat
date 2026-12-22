@@ -1,0 +1,22 @@
+# easyvm-microvm: wasm-minimal (wasm3 kernel, no disk).
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-wasm-minimal-kernel"
+as = "wasm-kernel"
+key = "kernel"
+
+[machine]
+toml = '''
+machine = "microvm"
+irqchip = "split"
+memory_mib = 128
+vcpus = 1
+kernel = "{kernel}"
+cmdline = "console=ttyS0"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+'''
+
+[smoke]
+mode = "serial"
+marker = "run.. via wasm3 = 127"
+timeout_sec = 240

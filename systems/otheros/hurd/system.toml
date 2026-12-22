@@ -1,0 +1,33 @@
+# easyvm-otheros: disk-hurd-20260314-r2.
+        [artifact]
+        ghcr = "ghcr.io/easydev-org/easyvm-otheros:disk-hurd-20260314-r2"
+        as = "disk-hurd-20260314-r2.blob"
+        file = "debian-hurd-amd64-20260314.img"
+
+
+        [machine]
+        toml = '''
+        machine = "q35"
+firmware = "bios"
+memory_mib = 2048
+vcpus = 1
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[acpi]
+layout = "hurd"
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+        '''
+
+        [smoke]
+        mode = "serial"
+marker = "login:"
+timeout_sec = 360

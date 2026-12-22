@@ -1,0 +1,38 @@
+# easyvm-microvm: arch-wayfire-microvm (shared microvm-bzImage + rootfs-arch-wayfire-disk).
+[artifact]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-wayfire-disk"
+as = "rootfs-arch-wayfire-disk.blob"
+decompress = "zstd"
+
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+as = "microvm-bzImage"
+key = "kernel"
+
+[machine]
+toml = '''
+machine = "microvm"
+irqchip = "split"
+memory_mib = 1536
+vcpus = 4
+kernel = "{kernel}"
+cmdline = "console=ttyS0 root=/dev/vda rw rootfstype=ext4"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[display]
+device = "virtio-gpu"
+width = 1024
+height = 768
+[network]
+device = "virtio-net"
+mac = "52:54:00:56:4d:01"
+'''
+
+[smoke]
+mode = "serial"
+marker = "login|vmuser|ARCH-SESSION-STARTING: wayfire"
+timeout_sec = 300
+screenshot = true

@@ -1,0 +1,74 @@
+# easyvm-macos: macos-14-ehyp (ehyp-baked OpenCore disk) + easyvm-macos firmware-15 assets.
+[artifact]
+ghcr = "ghcr.io/easydev-org/easyvm-macos:macos-14-ehyp"
+as = "disk.raw.zst"
+decompress = "zstd"
+
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-boot"
+as = "boot.img"
+key = "boot"
+copy = true
+
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-rom"
+as = "macos.rom"
+key = "rom"
+copy = true
+
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-vars"
+as = "macos.vars"
+key = "vars"
+copy = true
+
+[machine]
+toml = '''
+machine = "q35"
+memory_mib = 12288
+memory_low_mib = 2048
+vcpus = 4
+irqchip = "kernel"
+mperf_fix = true
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[cpu_features]
+cpu_vendor = "GenuineIntel"
+[display]
+device = "virtio-vga"
+ramfb = true
+sercon = true
+width = 1920
+height = 1080
+[firmware]
+code = "{rom}"
+vars = "{vars}"
+[[disks]]
+path = "{boot}"
+overlay = false
+[[disks]]
+path = "{disk}"
+overlay = false
+[storage]
+controller = "virtio-blk"
+second_disk = "virtio-blk"
+[network]
+device = "virtio-net"
+mac = "52:54:00:56:4d:01"
+[input]
+xhci = true
+xhci_ports = 8
+applesmc = true
+[acpi]
+madt_both = true
+cpus = true
+'''
+
+[smoke]
+mode = "screen"
+screen_min_px = 15000
+screen_min_mean = 1.0
+timeout_sec = 2700
+then_agent = true
+agent_path = "/healthz"
+agent_timeout_sec = 300

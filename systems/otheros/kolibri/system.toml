@@ -1,0 +1,35 @@
+# easyvm-otheros: iso-kolibrios-0.7.7.0.
+        [artifact]
+        ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-kolibrios-0.7.7.0"
+        as = "iso-kolibrios-0.7.7.0.blob"
+        file = "kolibrios-0.7.7.0-9261-g8d5545ae-en_US.iso"
+
+
+        [machine]
+        toml = '''
+        machine = "q35"
+firmware = "bios"
+memory_mib = 1024
+vcpus = 2
+work_dir = "{work}"
+serial_log = "{serial_log}"
+cdroms = ["{disk}"]
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+[input]
+xhci = true
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+        '''
+
+        [smoke]
+        mode = "screen"
+screen_min_px = 100000
+key = "ret"
+key_after_sec = 30
+timeout_sec = 180

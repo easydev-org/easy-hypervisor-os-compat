@@ -1,0 +1,38 @@
+# easyvm-linux: linux-pearos (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
+[artifact]
+ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-pearos"
+as = "linux-pearos.blob"
+
+[machine]
+toml = '''
+machine = "q35"
+firmware = "ovmf"
+memory_mib = 4096
+vcpus = 4
+cpu = "skylake-client-v4"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[storage]
+controller = "virtio-blk"
+[display]
+device = "virtio-gpu"
+width = 1920
+height = 1080
+[network]
+device = "virtio-net"
+mac = "52:54:00:56:4d:01"
+[input]
+xhci = true
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+mode = "serial"
+marker = "BdsDxe: starting"
+timeout_sec = 420
+screenshot = true

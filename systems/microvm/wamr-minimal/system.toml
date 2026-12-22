@@ -1,0 +1,28 @@
+# easyvm-microvm: wamr-minimal (WAMR kernel + initrd, kernel-only).
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-wamr-minimal-kernel"
+as = "wamr-kernel"
+key = "kernel"
+
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-wamr-minimal-initrd.cpio"
+as = "wamr-initrd.cpio"
+key = "initrd"
+
+[machine]
+toml = '''
+machine = "microvm"
+irqchip = "split"
+memory_mib = 256
+vcpus = 1
+kernel = "{kernel}"
+initrd = "{initrd}"
+cmdline = "/main.wasm"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+'''
+
+[smoke]
+mode = "serial"
+marker = "WAMR-COMPLEX-OK 127"
+timeout_sec = 180

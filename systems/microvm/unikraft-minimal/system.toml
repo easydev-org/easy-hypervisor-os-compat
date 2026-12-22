@@ -1,0 +1,22 @@
+# easyvm-microvm: unikraft-minimal (kernel-only unikernel).
+[[extra]]
+ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-unikraft-minimal-kernel"
+as = "unikraft-kernel"
+key = "kernel"
+
+[machine]
+toml = '''
+machine = "microvm"
+irqchip = "split"
+memory_mib = 256
+vcpus = 1
+kernel = "{kernel}"
+cmdline = "console=ttyS0"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+'''
+
+[smoke]
+mode = "serial"
+marker = "HELLO-FROM-UNIKRAFT"
+timeout_sec = 180
