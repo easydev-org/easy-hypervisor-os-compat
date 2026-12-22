@@ -117,6 +117,10 @@ jobs:
           name: ehyp-bin
           path: ${{ runner.temp }}/ehyp
 
+      - name: artifact slug
+        id: slug
+        run: echo "name=$(echo '${{ matrix.system }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
+
       - name: smoke ${{ matrix.system }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -132,7 +136,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-${{ matrix.system }}
+          name: smoke-${{ steps.slug.outputs.name }}
           path: |
             ${{ runner.temp }}/work/${{ matrix.system }}/serial.log
             ${{ runner.temp }}/work/${{ matrix.system }}/screen.png
