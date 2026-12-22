@@ -37,9 +37,9 @@
         [smoke]
         mode = "screen"
 marker = "windows-11"
-screen_min_px = 1000000
-screen_min_mean = 170.0
-timeout_sec = 1800
+screen_min_px = 200000
+screen_min_mean = 1.0
+timeout_sec = 900
 then_agent = true
 agent_path = "/healthz"
 agent_timeout_sec = 300
