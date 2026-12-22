@@ -16,7 +16,9 @@ serial_log = "{serial_log}"
 path = "{disk}"
 overlay = false
 [storage]
-controller = "virtio-blk"
+# BIOS boot: SeaBIOS has no modern-only (0x1042) virtio-blk driver; the qemu recipe's
+# virtio-blk-pci is transitional. Use the legacy/transitional device.
+controller = "virtio-blk-legacy"
 
 [display]
 device = "stdvga"
