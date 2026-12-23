@@ -1,11 +1,11 @@
 # easyvm-microvm: arch-xfce-wayland-microvm (shared microvm-bzImage + rootfs-arch-xfce-wayland-disk).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-xfce-wayland-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-arch-xfce-wayland-disk"
 as = "rootfs-arch-xfce-wayland-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

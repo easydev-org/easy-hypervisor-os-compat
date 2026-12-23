@@ -1,6 +1,6 @@
 # easyvm-solaris: openindiana-install (qcow2 v3, zstd-compressed clusters; UEFI/OVMF, VGA console).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-solaris:openindiana-install"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:openindiana-install"
 as = "openindiana-install.blob"
 
 [machine]

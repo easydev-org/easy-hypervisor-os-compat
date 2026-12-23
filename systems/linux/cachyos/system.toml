@@ -1,6 +1,6 @@
 # easyvm-linux: linux-cachyos (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-cachyos"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-cachyos"
 as = "linux-cachyos.blob"
 
 [machine]

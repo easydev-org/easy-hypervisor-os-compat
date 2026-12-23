@@ -1,11 +1,11 @@
 # easyvm-microvm: arch-wayfire-microvm (shared microvm-bzImage + rootfs-arch-wayfire-disk).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-wayfire-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-arch-wayfire-disk"
 as = "rootfs-arch-wayfire-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

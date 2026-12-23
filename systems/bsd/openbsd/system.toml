@@ -1,6 +1,6 @@
 # easyvm-bsd: bsd-openbsd-install (qcow2 v3, zstd-compressed clusters; ehyp decodes them).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-bsd:bsd-openbsd-install"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-openbsd-install"
 as = "bsd-openbsd-install.blob"
 
 [machine]

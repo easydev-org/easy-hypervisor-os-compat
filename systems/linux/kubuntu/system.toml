@@ -1,6 +1,6 @@
 # easyvm-linux: linux-kubuntu (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-kubuntu"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-kubuntu"
 as = "linux-kubuntu.blob"
 
 [machine]

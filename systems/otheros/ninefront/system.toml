@@ -1,6 +1,6 @@
 # easyvm-otheros: iso-9front-11952.
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-9front-11952"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-9front-11952"
         as = "iso-9front-11952.blob"
         file = "9front-11952.amd64.iso"
 

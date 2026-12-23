@@ -1,6 +1,6 @@
 # easyvm-linux: linux-opensuse-leap-16.1 (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-opensuse-leap-16.1"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-opensuse-leap-16.1"
 as = "linux-opensuse-leap-16.1.blob"
 
 [machine]

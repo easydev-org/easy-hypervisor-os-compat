@@ -1,6 +1,6 @@
 # easy-vm-filemod: disk-solaris (Rust-agent appliance; agent dials 10.0.2.2:47590).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easy-vm-filemod:disk-solaris"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-solaris"
 as = "disk-solaris.blob"
 decompress = "zstd"
 

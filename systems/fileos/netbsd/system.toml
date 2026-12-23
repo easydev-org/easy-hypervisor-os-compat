@@ -1,6 +1,6 @@
 # easy-vm-filemod: disk-netbsd (Rust-agent appliance; agent dials 10.0.2.2:47590).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easy-vm-filemod:disk-netbsd"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-netbsd"
 as = "disk-netbsd.blob"
 decompress = "zstd"
 

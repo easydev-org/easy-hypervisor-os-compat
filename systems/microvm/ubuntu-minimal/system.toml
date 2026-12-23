@@ -1,11 +1,11 @@
 # easyvm-microvm: ubuntu-minimal (shared microvm-bzImage + rootfs-ubuntu-minimal-disk), direct kernel boot.
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-ubuntu-minimal-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-ubuntu-minimal-disk"
 as = "rootfs-ubuntu-minimal-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

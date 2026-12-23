@@ -1,11 +1,11 @@
 # easyvm-microvm: arch-cinnamon-wayland-microvm (shared microvm-bzImage + rootfs-arch-cinnamon-wayland-disk).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-cinnamon-wayland-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-arch-cinnamon-wayland-disk"
 as = "rootfs-arch-cinnamon-wayland-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

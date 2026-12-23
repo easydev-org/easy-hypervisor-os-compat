@@ -1,23 +1,23 @@
 # easyvm-macos: macos26-from14-ehyp (ehyp-baked OpenCore disk) + easyvm-macos firmware-15 assets.
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-macos:macos26-from14-ehyp"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:macos26-from14-ehyp"
 as = "disk.raw.zst"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-boot"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:macos-firmware-15-boot"
 as = "boot.img"
 key = "boot"
 copy = true
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-rom"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:macos-firmware-15-rom"
 as = "macos.rom"
 key = "rom"
 copy = true
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-vars"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:macos-firmware-15-vars"
 as = "macos.vars"
 key = "vars"
 copy = true

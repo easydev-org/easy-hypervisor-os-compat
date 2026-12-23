@@ -1,11 +1,11 @@
 # easyvm-microvm: arch-qtile-microvm (shared microvm-bzImage + rootfs-arch-qtile-disk).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-qtile-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-arch-qtile-disk"
 as = "rootfs-arch-qtile-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

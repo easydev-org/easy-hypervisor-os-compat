@@ -1,11 +1,11 @@
 # easyvm-microvm: debian-minimal (shared microvm-bzImage + rootfs-debian-minimal-disk), direct kernel boot.
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-debian-minimal-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-debian-minimal-disk"
 as = "rootfs-debian-minimal-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

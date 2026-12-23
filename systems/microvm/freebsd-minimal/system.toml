@@ -1,11 +1,11 @@
 # easyvm-microvm: freebsd-minimal (freebsd-kern.bin + rootfs-freebsd-minimal-disk), acpi=off.
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-freebsd-minimal-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-freebsd-minimal-disk"
 as = "rootfs-freebsd.zst"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:freebsd-kern.bin"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:freebsd-kern.bin"
 as = "freebsd-kern.bin"
 key = "kernel"
 

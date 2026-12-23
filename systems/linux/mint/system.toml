@@ -1,6 +1,6 @@
 # easyvm-linux: linux-mint (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-mint"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-mint"
 as = "linux-mint.blob"
 
 [machine]

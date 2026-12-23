@@ -1,11 +1,11 @@
 # easyvm-microvm: wamr-minimal (WAMR kernel + initrd, kernel-only).
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-wamr-minimal-kernel"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-wamr-minimal-kernel"
 as = "wamr-kernel"
 key = "kernel"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-wamr-minimal-initrd.cpio"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-wamr-minimal-initrd.cpio"
 as = "wamr-initrd.cpio"
 key = "initrd"
 

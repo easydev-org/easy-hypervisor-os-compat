@@ -1,11 +1,11 @@
 # easyvm-microvm: fedora-minimal (shared microvm-bzImage + rootfs-fedora-minimal-disk), direct kernel boot.
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-fedora-minimal-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-fedora-minimal-disk"
 as = "rootfs-fedora-minimal-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

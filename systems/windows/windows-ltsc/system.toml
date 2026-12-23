@@ -1,6 +1,6 @@
 # easyvm-windows: windows-ltsc (ehyp-compatible published disk; INTx fallback + MSI-X required).
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-windows:windows-ltsc"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:windows-ltsc"
         as = "windows-ltsc.blob"
 
         [machine]

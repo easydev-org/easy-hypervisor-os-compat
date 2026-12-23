@@ -1,6 +1,6 @@
 # easyvm-microvm: wasm-minimal (wasm3 kernel, no disk).
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-wasm-minimal-kernel"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-wasm-minimal-kernel"
 as = "wasm-kernel"
 key = "kernel"
 

@@ -1,6 +1,6 @@
 # easyvm-linux: linux-anduinos (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-anduinos"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-anduinos"
 as = "linux-anduinos.blob"
 
 [machine]

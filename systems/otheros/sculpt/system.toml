@@ -1,6 +1,6 @@
 # easyvm-otheros: disk-sculpt-26.10.
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-otheros:disk-sculpt-26.10"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-sculpt-26.10"
         as = "disk-sculpt-26.10.blob"
         file = "sculpt-26-10.img"
 

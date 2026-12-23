@@ -1,6 +1,6 @@
 # easyvm-linux: linux-nixos (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-nixos"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-nixos"
 as = "linux-nixos.blob"
 
 [machine]

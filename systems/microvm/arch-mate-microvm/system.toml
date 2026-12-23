@@ -1,11 +1,11 @@
 # easyvm-microvm: arch-mate-microvm (shared microvm-bzImage + rootfs-arch-mate-disk).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-mate-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-arch-mate-disk"
 as = "rootfs-arch-mate-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

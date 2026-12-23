@@ -1,6 +1,6 @@
 # easyvm-otheros: iso-toaruos-2.3.2.
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-toaruos-2.3.2"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-toaruos-2.3.2"
         as = "iso-toaruos-2.3.2.blob"
         file = "image.iso"
 

@@ -1,6 +1,6 @@
 # easyvm-android: android-blissos-install (Android 13 x86_64, virtio-gpu vga_compat + CF8).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-android:android-blissos-install"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:android-blissos-install"
 as = "android-blissos-install.blob"
 
 [machine]

@@ -1,11 +1,11 @@
 # easyvm-microvm: opensuse-minimal (shared microvm-bzImage + rootfs-opensuse-minimal-disk), direct kernel boot.
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-opensuse-minimal-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-opensuse-minimal-disk"
 as = "rootfs-opensuse-minimal-disk.blob"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:microvm-bzImage"
 as = "microvm-bzImage"
 key = "kernel"
 

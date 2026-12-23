@@ -1,6 +1,6 @@
 # easyvm-bsd: bsd-ghostbsd-install (qcow2 v3, zstd-compressed clusters; ehyp decodes them).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-bsd:bsd-ghostbsd-install"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-ghostbsd-install"
 as = "bsd-ghostbsd-install.blob"
 
 [machine]

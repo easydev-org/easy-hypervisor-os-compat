@@ -1,6 +1,6 @@
 # easy-vm-filemod: disk-freebsd (Rust-agent appliance; agent dials 10.0.2.2:47590).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easy-vm-filemod:disk-freebsd"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-freebsd"
 as = "disk-freebsd.blob"
 decompress = "zstd"
 

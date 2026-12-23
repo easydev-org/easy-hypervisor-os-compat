@@ -1,6 +1,6 @@
 # easyvm-windows: windows-tiny11core (ehyp-compatible published disk; INTx fallback + MSI-X required).
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-windows:windows-tiny11core"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:windows-tiny11core"
         as = "windows-tiny11core.blob"
 
         [machine]

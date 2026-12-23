@@ -1,6 +1,6 @@
 # easyvm-windows: windows-server2025 (ehyp-compatible published disk; INTx fallback + MSI-X required).
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-windows:windows-server2025"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:windows-server2025"
         as = "windows-server2025.blob"
 
         [machine]

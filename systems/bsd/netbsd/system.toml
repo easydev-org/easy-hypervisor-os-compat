@@ -1,6 +1,6 @@
 # easyvm-bsd: bsd-netbsd-install (qcow2 v3, zstd-compressed clusters; ehyp decodes them).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-bsd:bsd-netbsd-install"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-netbsd-install"
 as = "bsd-netbsd-install.blob"
 
 [machine]

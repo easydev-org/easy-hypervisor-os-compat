@@ -1,6 +1,6 @@
 # easyvm-linux: linux-zorin (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-zorin"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-zorin"
 as = "linux-zorin.blob"
 
 [machine]

@@ -1,6 +1,6 @@
 # easy-vm-filemod: disk-dragonfly (Rust-agent appliance; agent dials 10.0.2.2:47590).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easy-vm-filemod:disk-dragonfly"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-dragonfly"
 as = "disk-dragonfly.blob"
 decompress = "zstd"
 

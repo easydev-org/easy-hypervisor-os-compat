@@ -1,6 +1,6 @@
 # easyvm-linux: waydroid-lineage20 (Debian 13 + Waydroid Android 13, published .raw.zst).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:waydroid-lineage20"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:waydroid-lineage20"
 as = "waydroid-lineage20.blob"
 
 [machine]

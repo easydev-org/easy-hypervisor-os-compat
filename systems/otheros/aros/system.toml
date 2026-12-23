@@ -1,6 +1,6 @@
 # easyvm-otheros: iso-aros-202609.
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-aros-202609"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-aros-202609"
         as = "iso-aros-202609.blob"
         file = "aros-pc-x86_64.iso"
 

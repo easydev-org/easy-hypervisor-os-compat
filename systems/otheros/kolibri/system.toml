@@ -1,6 +1,6 @@
 # easyvm-otheros: iso-kolibrios-0.7.7.0.
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-otheros:iso-kolibrios-0.7.7.0"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-kolibrios-0.7.7.0"
         as = "iso-kolibrios-0.7.7.0.blob"
         file = "kolibrios-0.7.7.0-9261-g8d5545ae-en_US.iso"
 

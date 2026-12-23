@@ -1,0 +1,674 @@
+{
+ "android-blissos-install": {
+  "digest": "sha256:a3ef846639d92897343136622dcf67962c42442e4eda454a4c03dc77226bf27c",
+  "size": 2171076608,
+  "source": "ghcr.io/easydev-org/easyvm-android:android-blissos-install",
+  "tag": "android-blissos-install",
+  "title": "android-blissos-install.qcow2"
+ },
+ "android-blissos-vm": {
+  "digest": "sha256:1e476461b1b354a3be79df160fd17b76a199aa51385d105f65cfad9568f35de5",
+  "size": 1996105468,
+  "source": "ghcr.io/easydev-org/easyvm-android:android-blissos-vm",
+  "tag": "android-blissos-vm",
+  "title": "android-blissos-vm.qcow2.zst"
+ },
+ "bsd-freebsd-install": {
+  "digest": "sha256:4a5a9173b36d54ce8029dee64c175bc2c5713007096790604f03d40f54a1c430",
+  "size": 2463432704,
+  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-freebsd-install",
+  "tag": "bsd-freebsd-install",
+  "title": "bsd-freebsd-install.qcow2"
+ },
+ "bsd-ghostbsd-install": {
+  "digest": "sha256:b580f671142a7586c65191ec66861908d98b467555e9fd944a0f86b8c16e7e2f",
+  "size": 2606956544,
+  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-ghostbsd-install",
+  "tag": "bsd-ghostbsd-install",
+  "title": "bsd-ghostbsd-install.qcow2"
+ },
+ "bsd-midnightbsd-install": {
+  "digest": "sha256:9355bcdedcf56da763086d02b3c80933a4e2a009929faa92c4a8fd7beb2d13fd",
+  "size": 710017024,
+  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-midnightbsd-install",
+  "tag": "bsd-midnightbsd-install",
+  "title": "bsd-midnightbsd-install.qcow2"
+ },
+ "bsd-netbsd-install": {
+  "digest": "sha256:3a1bb8798485705be869c8686d3dac4b2de8e42c1fa40019b90b33a2e2e2953d",
+  "size": 536150016,
+  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-netbsd-install",
+  "tag": "bsd-netbsd-install",
+  "title": "bsd-netbsd-install.qcow2"
+ },
+ "bsd-openbsd-install": {
+  "digest": "sha256:dae37239b48d71e6a41560a25d80e487e68e6256d6e04c3dd05dd38499f0da6a",
+  "size": 963510272,
+  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-openbsd-install",
+  "tag": "bsd-openbsd-install",
+  "title": "bsd-openbsd-install.qcow2"
+ },
+ "disk-dragonfly": {
+  "digest": "sha256:97c7f1c2257cb21ee0074b20302785da790a5fc396543755b2eb58ee8eb47f1f",
+  "size": 13002938,
+  "source": "ghcr.io/easydev-org/easy-vm-filemod:disk-dragonfly",
+  "tag": "disk-dragonfly",
+  "title": "FileOS-1.0-dragonfly-amd64"
+ },
+ "disk-freebsd": {
+  "digest": "sha256:4c99fa9069f0b4fe73a6e4730c2154d1682c2b371f9336e2c453f153da4c7dfc",
+  "size": 24219935,
+  "source": "ghcr.io/easydev-org/easy-vm-filemod:disk-freebsd",
+  "tag": "disk-freebsd",
+  "title": "freebsd.raw.zst"
+ },
+ "disk-hurd-20260314-r2": {
+  "digest": "sha256:3b828668695d1fc3dcec69f59133f34d58ddf76be640f741bb0e6ba35485c211",
+  "size": 4194314240,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:disk-hurd-20260314-r2",
+  "tag": "disk-hurd-20260314-r2",
+  "title": "debian-hurd-amd64-20260314.img.tar"
+ },
+ "disk-illumos": {
+  "digest": "sha256:8eff32aa6f090c00a3245af881efb16e90d990945aa5816f4aa02356fbb13943",
+  "size": 51968772,
+  "source": "ghcr.io/easydev-org/easy-vm-filemod:disk-illumos",
+  "tag": "disk-illumos",
+  "title": "illumos.raw.zst"
+ },
+ "disk-linux": {
+  "digest": "sha256:63546a558039f31cd4834a641867c18aa3f303184790c83e4816816d6d538fad",
+  "size": 17402799,
+  "source": "ghcr.io/easydev-org/easy-vm-filemod:disk-linux",
+  "tag": "disk-linux",
+  "title": "linux.raw.zst"
+ },
+ "disk-netbsd": {
+  "digest": "sha256:9fecaa0ae015c2a5c144557c8fb5387375991095da5dbbb45f4dbcd28427d2fe",
+  "size": 17200432,
+  "source": "ghcr.io/easydev-org/easy-vm-filemod:disk-netbsd",
+  "tag": "disk-netbsd",
+  "title": "netbsd.raw.zst"
+ },
+ "disk-openbsd": {
+  "digest": "sha256:c955592cd793c9f457ddf73d01b7b7dedd8525d40fad2738fd2ad822137ee20a",
+  "size": 17001145,
+  "source": "ghcr.io/easydev-org/easy-vm-filemod:disk-openbsd",
+  "tag": "disk-openbsd",
+  "title": "openbsd.raw.zst"
+ },
+ "disk-sculpt-26.10": {
+  "digest": "sha256:b5e966076e5fe1ce8330554014a490165669318588bddc37d98b8b524aa22328",
+  "size": 42024960,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:disk-sculpt-26.10",
+  "tag": "disk-sculpt-26.10",
+  "title": "sculpt-26-10.img.tar"
+ },
+ "disk-solaris": {
+  "digest": "sha256:854d3746100559df9f98e6b5f9c20462671a96822a73d4721cd2bcfe663a5306",
+  "size": 106630746,
+  "source": "ghcr.io/easydev-org/easy-vm-filemod:disk-solaris",
+  "tag": "disk-solaris",
+  "title": "solaris.raw.zst"
+ },
+ "freebsd-kern.bin": {
+  "digest": "sha256:a586d7affaea16fc400efc113ea1ae93f52e737fe5fdcbb679ce39487c2149a2",
+  "size": 16029888,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:freebsd-kern.bin",
+  "tag": "freebsd-kern.bin",
+  "title": "freebsd-kern.bin"
+ },
+ "haiku-install": {
+  "digest": "sha256:3ebc2d7c92ad522fd7550e08d693e24b655f3af3c4587f96a2654734f6b4e846",
+  "size": 748683264,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:haiku-install",
+  "tag": "haiku-install",
+  "title": "haiku.qcow2"
+ },
+ "iso-9front-11952": {
+  "digest": "sha256:0e22fa254e9a3ff305f5af01c851eaa66c0166fc5f6e4c49778d512b15550050",
+  "size": 504647680,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-9front-11952",
+  "tag": "iso-9front-11952",
+  "title": "9front-11952.amd64.iso.tar"
+ },
+ "iso-aros-202609": {
+  "digest": "sha256:181d0143e114ecafa953d26c55dc291f926a10d0dd3c28f3352f28b74ca0daa9",
+  "size": 455495680,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-aros-202609",
+  "tag": "iso-aros-202609",
+  "title": "aros-pc-x86_64.iso.tar"
+ },
+ "iso-kolibrios-0.7.7.0": {
+  "digest": "sha256:049128adc730dd5bb84c3b1d882eb6d93c7f06d0599d206a1066a9f66d2e0339",
+  "size": 103772160,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-kolibrios-0.7.7.0",
+  "tag": "iso-kolibrios-0.7.7.0",
+  "title": "kolibrios-0.7.7.0-9261-g8d5545ae-en_US.iso.tar"
+ },
+ "iso-redox-0.9.0-desktop": {
+  "digest": "sha256:e1a43792b42b4e711c8ccdb027917175f54ce0b609c94eebfbfc052b368ee740",
+  "size": 603985920,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-redox-0.9.0-desktop",
+  "tag": "iso-redox-0.9.0-desktop",
+  "title": "redox_desktop_x86_64_2024-09-07_1225_livedisk.iso.tar"
+ },
+ "iso-toaruos-2.3.2": {
+  "digest": "sha256:fa07ee00b9cb74bc2a88083afc4fded122954d1bdafe983b3499f42cf977a3f0",
+  "size": 7485440,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-toaruos-2.3.2",
+  "tag": "iso-toaruos-2.3.2",
+  "title": "image.iso.tar"
+ },
+ "linux-anduinos": {
+  "digest": "sha256:6114953053cd335ae4c07ca6e339681ed3bbc3302d9ce5081605ee2d9519475a",
+  "size": 2860897054,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-anduinos",
+  "tag": "linux-anduinos",
+  "title": "linux-anduinos.raw.zst"
+ },
+ "linux-cachyos": {
+  "digest": "sha256:c395bb99295449a4ec5baf6e3d1f39bc7893e2c46462898a20fba66f561179bc",
+  "size": 7104817782,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-cachyos",
+  "tag": "linux-cachyos",
+  "title": "linux-cachyos.raw.zst"
+ },
+ "linux-endeavour": {
+  "digest": "sha256:a9b9868c81be4fdcabf5aa2992462fa9c4c7a4f861a850f1762f028df62c902f",
+  "size": 3991103610,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-endeavour",
+  "tag": "linux-endeavour",
+  "title": "linux-endeavour.raw.zst"
+ },
+ "linux-fedora-workstation": {
+  "digest": "sha256:42522f67c5f1765d23d6bc3c966159b389d13b719066524913909c7f447a9b68",
+  "size": 4096786432,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-fedora-workstation",
+  "tag": "linux-fedora-workstation",
+  "title": "linux-fedora-workstation.qcow2"
+ },
+ "linux-kubuntu": {
+  "digest": "sha256:90d64563cecb0e1e5f63d6877585b707877edf3e2a6d3feff73d714497e843ec",
+  "size": 5039925785,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-kubuntu",
+  "tag": "linux-kubuntu",
+  "title": "linux-kubuntu.raw.zst"
+ },
+ "linux-manjaro": {
+  "digest": "sha256:b6df7584cda12334e1e9e1bd78883ed2fd649fda0913eab7c92c4fed67e9bf93",
+  "size": 3959923115,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-manjaro",
+  "tag": "linux-manjaro",
+  "title": "linux-manjaro.raw.zst"
+ },
+ "linux-mint": {
+  "digest": "sha256:ca1093f8557812c92d3477075ef78122950eeac4b15cbbdf274c98bc0de96491",
+  "size": 3703268274,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-mint",
+  "tag": "linux-mint",
+  "title": "linux-mint.raw.zst"
+ },
+ "linux-mx": {
+  "digest": "sha256:75223cf07caf47faad33e0903d5db39bd96f526b51f7d0978f87d253b18c2ca1",
+  "size": 3411782006,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-mx",
+  "tag": "linux-mx",
+  "title": "linux-mx.raw.zst"
+ },
+ "linux-nixos": {
+  "digest": "sha256:9857c45352672b57d36f73995d41a83bfa57c63888899822916298585fe92ae3",
+  "size": 3011129603,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-nixos",
+  "tag": "linux-nixos",
+  "title": "linux-nixos.raw.zst"
+ },
+ "linux-opensuse-leap-16.1": {
+  "digest": "sha256:0081ea85057ea2983b01db081ae5906b6acd14a36dd04a0a95f5040a21806876",
+  "size": 2595946496,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-opensuse-leap-16.1",
+  "tag": "linux-opensuse-leap-16.1",
+  "title": "linux-opensuse-leap-16.1.qcow2"
+ },
+ "linux-pearos": {
+  "digest": "sha256:6330d32cc5ca1facb6bae6afad0457213ddb70e53865d951e4f8f52eb542f9fc",
+  "size": 4039926399,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-pearos",
+  "tag": "linux-pearos",
+  "title": "linux-pearos.raw.zst"
+ },
+ "linux-popos": {
+  "digest": "sha256:b312e3647d4146d5adf8bd3cecc07398c23794a74718e1531153a6644731a3a3",
+  "size": 7680823154,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-popos",
+  "tag": "linux-popos",
+  "title": "linux-popos.raw.zst"
+ },
+ "linux-ubuntu": {
+  "digest": "sha256:132d5356f31552853a13b1ebf6c64c327838260a4b6da0777aa96c59e419f256",
+  "size": 5135689272,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-ubuntu",
+  "tag": "linux-ubuntu",
+  "title": "linux-ubuntu.raw.zst"
+ },
+ "linux-zorin": {
+  "digest": "sha256:1a962d6d0bafc1e0416bf859078c2e984c12f81cf1fa0b438fc213342da5fab4",
+  "size": 4703115098,
+  "source": "ghcr.io/easydev-org/easyvm-linux:linux-zorin",
+  "tag": "linux-zorin",
+  "title": "linux-zorin.raw.zst"
+ },
+ "macos-14-ehyp": {
+  "digest": "sha256:f998c5adb8171798f829dc3232119a5fcccb2ae3cf7909808ef5ff78a518806c",
+  "size": 10925103366,
+  "source": "ghcr.io/easydev-org/easyvm-macos:macos-14-ehyp",
+  "tag": "macos-14-ehyp",
+  "title": "disk.raw.zst"
+ },
+ "macos-firmware-15-boot": {
+  "digest": "sha256:97f47abd87e5ed31798fb351350b89f9abbda04e6efa2922118f6372915c032f",
+  "size": 268435456,
+  "source": "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-boot",
+  "tag": "macos-firmware-15-boot",
+  "title": "boot.img"
+ },
+ "macos-firmware-15-rom": {
+  "digest": "sha256:52a625db5a45329bf8005232db33e94781787d92ae8d088f2f73332dd4ded3a9",
+  "size": 1966080,
+  "source": "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-rom",
+  "tag": "macos-firmware-15-rom",
+  "title": "macos.rom"
+ },
+ "macos-firmware-15-vars": {
+  "digest": "sha256:6ed987af3a3c155be71665f510eae3e007eda9b8b94afd59d45e91c4a11565cc",
+  "size": 131072,
+  "source": "ghcr.io/easydev-org/easyvm-macos:macos-firmware-15-vars",
+  "tag": "macos-firmware-15-vars",
+  "title": "macos.vars"
+ },
+ "macos15-from14-ehyp": {
+  "digest": "sha256:8aff6c30163298974ebe3674263e36356b780b8cf7daa68e7bcef6f6fe8af4b2",
+  "size": 12139212306,
+  "source": "ghcr.io/easydev-org/easyvm-macos:macos15-from14-ehyp",
+  "tag": "macos15-from14-ehyp",
+  "title": "disk.raw.zst"
+ },
+ "macos26-from14-ehyp": {
+  "digest": "sha256:5851a6fba9775db9afd396c88cec0485ab909efaa8fee915ab79163a4696b353",
+  "size": 13631109860,
+  "source": "ghcr.io/easydev-org/easyvm-macos:macos26-from14-ehyp",
+  "tag": "macos26-from14-ehyp",
+  "title": "disk.raw.zst"
+ },
+ "microvm-bzImage": {
+  "digest": "sha256:2b9bdbc18a8c42f83aa90a391f0d0f533216aa96b07b0de7d1285ddf88dea408",
+  "size": 9675776,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:microvm-bzImage",
+  "tag": "microvm-bzImage",
+  "title": "microvm-bzImage"
+ },
+ "netbsd-MICROVM": {
+  "digest": "sha256:74a531846d880c741cadda3df6af1385ff876b124de774e1109caedf7f5acffa",
+  "size": 9175936,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:netbsd-MICROVM",
+  "tag": "netbsd-MICROVM",
+  "title": "netbsd-MICROVM"
+ },
+ "omnios-install": {
+  "digest": "sha256:3a6e62e9abc9652be92e9cbd823e11ab6fac653cbbc3b2e094e09c2bc1ec2f2a",
+  "size": 693174272,
+  "source": "ghcr.io/easydev-org/easyvm-solaris:omnios-install",
+  "tag": "omnios-install",
+  "title": "omnios-install.qcow2"
+ },
+ "openindiana-install": {
+  "digest": "sha256:6e351cdf51f487eb9a66dc3d5c75ce175616fcc018669668175a95e2815a92aa",
+  "size": 3568898048,
+  "source": "ghcr.io/easydev-org/easyvm-solaris:openindiana-install",
+  "tag": "openindiana-install",
+  "title": "openindiana-install.qcow2"
+ },
+ "reactos-install": {
+  "digest": "sha256:d04f71f8d912e981e60dd78525a4cd02c19fc9b52abb731a8147de8e84388e67",
+  "size": 435552256,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:reactos-install",
+  "tag": "reactos-install",
+  "title": "disk.qcow2"
+ },
+ "rootfs-alpine-minimal-disk": {
+  "digest": "sha256:fe79efafbf0556c9667a210323ba993299a97d42a3add4d70906c83e137ac34d",
+  "size": 11220892,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-alpine-minimal-disk",
+  "tag": "rootfs-alpine-minimal-disk",
+  "title": "alpine.raw.zst"
+ },
+ "rootfs-arch-budgie-disk": {
+  "digest": "sha256:7e8036f3a71205d93ebc5f09d1cd78f55cd668ade7a5a22e355c091198f36258",
+  "size": 895158865,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-budgie-disk",
+  "tag": "rootfs-arch-budgie-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-cinnamon-disk": {
+  "digest": "sha256:719ad42b809fe9a3ba60af7467531ceb54430c37898ee7f24d238d438b4532b8",
+  "size": 1069097756,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-cinnamon-disk",
+  "tag": "rootfs-arch-cinnamon-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-cinnamon-wayland-disk": {
+  "digest": "sha256:ab8e878dfb6e1ea328e6b55e0dbff1b9b777cbb0fd5ed1b838fbcda5e1525959",
+  "size": 1067120924,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-cinnamon-wayland-disk",
+  "tag": "rootfs-arch-cinnamon-wayland-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-deepin-disk": {
+  "digest": "sha256:3af0b5880ab7800068f4b024d99f44e90f8f6c17ccb7b9d2ad573b539b21a1a3",
+  "size": 3749810116,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-deepin-disk",
+  "tag": "rootfs-arch-deepin-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-enlightenment-disk": {
+  "digest": "sha256:c2ba874292ab4f11e2c1d2c7982780ec7daf3c26fad87bfc3972f824a3c45213",
+  "size": 1436663704,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-enlightenment-disk",
+  "tag": "rootfs-arch-enlightenment-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-flashback-disk": {
+  "digest": "sha256:d75a1a89ee6ac9285589e53a9d08652ea953499e8fd4d84c0712d7896fe0bcfa",
+  "size": 1001684839,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-flashback-disk",
+  "tag": "rootfs-arch-flashback-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-gnome-disk": {
+  "digest": "sha256:a6dade4c6c7c0d34465fac2b945f9aba19ede0a82da68929fa54cf50e8610f72",
+  "size": 1629379430,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-gnome-disk",
+  "tag": "rootfs-arch-gnome-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-hyprland-disk": {
+  "digest": "sha256:81a2918bf14d1b065b0ad6058a2f5e22bfd698901232a6fc254e22289fbfc876",
+  "size": 600053141,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-hyprland-disk",
+  "tag": "rootfs-arch-hyprland-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-i3-disk": {
+  "digest": "sha256:f8de983071d06ade16e86985a9f11b4d04ab13a361d67ddd0b629c16fa056aca",
+  "size": 489275112,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-i3-disk",
+  "tag": "rootfs-arch-i3-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-labwc-disk": {
+  "digest": "sha256:0f2e9079f0eaeba2e2bc7a3a30adb1c54df64a6c8fce15ae3042d61dc22ee042",
+  "size": 463872492,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-labwc-disk",
+  "tag": "rootfs-arch-labwc-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-lxqt-disk": {
+  "digest": "sha256:763a2fc746794075865f33542835e3880be0087b2e7b5e0fa7c5abbe55f06cb9",
+  "size": 689218663,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-lxqt-disk",
+  "tag": "rootfs-arch-lxqt-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-lxqt-wayland-disk": {
+  "digest": "sha256:c735f99ab345bbbafa19a50f58e576f46853daf442921923a1df38190a06458b",
+  "size": 682894718,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-lxqt-wayland-disk",
+  "tag": "rootfs-arch-lxqt-wayland-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-mangowm-disk": {
+  "digest": "sha256:cc88ef2733bbb2c38ecadfe09437c3e0f6ef30c5d4b390c70d678cda6c6c0d39",
+  "size": 495128166,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-mangowm-disk",
+  "tag": "rootfs-arch-mangowm-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-mate-disk": {
+  "digest": "sha256:2fadd9fcfeea72932588a2ae6652b50ab865928eb90852ee9ff542f11e75d165",
+  "size": 1245767240,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-mate-disk",
+  "tag": "rootfs-arch-mate-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-minimal-disk": {
+  "digest": "sha256:41be7456e84c7345d06ba7662126add590478cb376f15b6b59f7e3598a40a448",
+  "size": 241330038,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-minimal-disk",
+  "tag": "rootfs-arch-minimal-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-phosh-disk": {
+  "digest": "sha256:8a80ba801298f72949363929add44a70afcef6b9dc7e6ac30dde1a73410288d9",
+  "size": 1244205136,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-phosh-disk",
+  "tag": "rootfs-arch-phosh-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-plasma-bigscreen-disk": {
+  "digest": "sha256:7bf0844c50d30f3270d917f8b4a252d723654b81942a805862f2d9ddb3279aad",
+  "size": 1537113749,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-plasma-bigscreen-disk",
+  "tag": "rootfs-arch-plasma-bigscreen-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-plasma-disk": {
+  "digest": "sha256:5af772e63dd5b20c48d01c2297d91f84772240b8b58d1e5159c81683379910ce",
+  "size": 4189050929,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-plasma-disk",
+  "tag": "rootfs-arch-plasma-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-plasma-mobile-disk": {
+  "digest": "sha256:0b0ff97be2dab5b33bb58640da7b7573fb69fb91692932070b0478623aa1b236",
+  "size": 1319868274,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-plasma-mobile-disk",
+  "tag": "rootfs-arch-plasma-mobile-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-qtile-disk": {
+  "digest": "sha256:da9ca700c8558c69cff322e52498c51fd50b20b83e93cddfe816618eda059d17",
+  "size": 519784551,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-qtile-disk",
+  "tag": "rootfs-arch-qtile-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-qtile-wayland-disk": {
+  "digest": "sha256:087e922da2141f9a7a47dae8f6fca5027d86f02209a8de1c96824e247560230f",
+  "size": 501853607,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-qtile-wayland-disk",
+  "tag": "rootfs-arch-qtile-wayland-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-sway-disk": {
+  "digest": "sha256:42bee75810001bf86be523c9a8b14c0849cb763a3b4f6d6db37b29d8c0f4f5a0",
+  "size": 471165307,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-sway-disk",
+  "tag": "rootfs-arch-sway-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-wayfire-disk": {
+  "digest": "sha256:94f87504a3def8aabf447555f540c3543c1da7bc53fea229fb10bdfb0d3c52b2",
+  "size": 505498488,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-wayfire-disk",
+  "tag": "rootfs-arch-wayfire-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-xfce-disk": {
+  "digest": "sha256:ee5c6b8b98a6cbe2bcc5fd18ca663d8b5b6f1a4b2e0a0a10771676f569e619ab",
+  "size": 673759441,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-xfce-disk",
+  "tag": "rootfs-arch-xfce-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-arch-xfce-wayland-disk": {
+  "digest": "sha256:70a1da4a5200ef64874961cd5156126f5ac2fec2d2931f5514dfaca98d186450",
+  "size": 667996341,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-arch-xfce-wayland-disk",
+  "tag": "rootfs-arch-xfce-wayland-disk",
+  "title": "arch.raw.zst"
+ },
+ "rootfs-debian-minimal-disk": {
+  "digest": "sha256:2e0685c42f5d2b848ecc4858f5c9f3cbffdba86598c05101fa52c2b5d57ad1be",
+  "size": 160815674,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-debian-minimal-disk",
+  "tag": "rootfs-debian-minimal-disk",
+  "title": "debian.raw.zst"
+ },
+ "rootfs-fedora-minimal-disk": {
+  "digest": "sha256:d3243ea70ff68715edc7fa6db497f10025c79d9d748eae85bb7c3d1489002516",
+  "size": 296700412,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-fedora-minimal-disk",
+  "tag": "rootfs-fedora-minimal-disk",
+  "title": "fedora.raw.zst"
+ },
+ "rootfs-freebsd-minimal-disk": {
+  "digest": "sha256:a897a1b5b2af344ca3d436605a655df5c00dd156b43e01f47b9b9cdb4b1ce75f",
+  "size": 204907237,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-freebsd-minimal-disk",
+  "tag": "rootfs-freebsd-minimal-disk",
+  "title": "freebsd.raw.zst"
+ },
+ "rootfs-netbsd-minimal-disk": {
+  "digest": "sha256:83be5d9f04e3b4553fec2a9af8e8cd906f55d710edc66024f2869f6c5aa24325",
+  "size": 64496358,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-netbsd-minimal-disk",
+  "tag": "rootfs-netbsd-minimal-disk",
+  "title": "netbsd.raw.zst"
+ },
+ "rootfs-nixos-minimal-disk": {
+  "digest": "sha256:d2add84876d8dda79ac07610ecddf1e126ecad564b7c2914697358fee60f9fd0",
+  "size": 327308291,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-nixos-minimal-disk",
+  "tag": "rootfs-nixos-minimal-disk",
+  "title": "nixos.raw.zst"
+ },
+ "rootfs-opensuse-minimal-disk": {
+  "digest": "sha256:d4cbaa92be4f3b8cb4b663c2377a6bdc36ae8388cd870cd06843e61089d24aac",
+  "size": 99909176,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-opensuse-minimal-disk",
+  "tag": "rootfs-opensuse-minimal-disk",
+  "title": "opensuse.raw.zst"
+ },
+ "rootfs-ubuntu-minimal-disk": {
+  "digest": "sha256:c5e1d61e5277cd496393c24a85531003912a2814b6a64c1723dc507a505d9f1e",
+  "size": 205452921,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-ubuntu-minimal-disk",
+  "tag": "rootfs-ubuntu-minimal-disk",
+  "title": "ubuntu.raw.zst"
+ },
+ "rootfs-unikraft-minimal-kernel": {
+  "digest": "sha256:c9998fe30e1401b8b978fad72d1502f249fe3e3ae0a3976e2d1f8e83f02bf3fd",
+  "size": 231808,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-unikraft-minimal-kernel",
+  "tag": "rootfs-unikraft-minimal-kernel",
+  "title": "unikraft-kernel"
+ },
+ "rootfs-void-minimal-disk": {
+  "digest": "sha256:cf70d3fc382bb933176d03e643899d965a5fd5a92d7155a39badb743bbf76bf2",
+  "size": 1851462646,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-void-minimal-disk",
+  "tag": "rootfs-void-minimal-disk",
+  "title": "void.raw.zst"
+ },
+ "rootfs-void-musl-minimal-disk": {
+  "digest": "sha256:56ffe3369956f618890bb144faa72834fb7ced0b05f48c9010d99c359711eeae",
+  "size": 1818285830,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-void-musl-minimal-disk",
+  "tag": "rootfs-void-musl-minimal-disk",
+  "title": "void-musl.raw.zst"
+ },
+ "rootfs-wamr-minimal-initrd.cpio": {
+  "digest": "sha256:ca18475fa911a5b9a69ea61114528d9358174f28965a0a0fc7a5fbddddf30481",
+  "size": 548,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-wamr-minimal-initrd.cpio",
+  "tag": "rootfs-wamr-minimal-initrd.cpio",
+  "title": "wamr-initrd.cpio"
+ },
+ "rootfs-wamr-minimal-kernel": {
+  "digest": "sha256:27520610b72bbac1c4de8b4a588ce1e9dd080663d69d941846b0b9e38441c9a4",
+  "size": 1469256,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-wamr-minimal-kernel",
+  "tag": "rootfs-wamr-minimal-kernel",
+  "title": "wamr-kernel"
+ },
+ "rootfs-wasm-minimal-kernel": {
+  "digest": "sha256:fc2f1c725f34af6705eb9681b26ed28ecdf865a3c5d91f9f462a3415b158c90e",
+  "size": 237348,
+  "source": "ghcr.io/easydev-org/easyvm-microvm:rootfs-wasm-minimal-kernel",
+  "tag": "rootfs-wasm-minimal-kernel",
+  "title": "wasm-kernel"
+ },
+ "smartos-install": {
+  "digest": "sha256:e49e5f6923c23b60c142698955e26918d00e4b594cadaf6aaa6fe57e1910bd2a",
+  "size": 1812665344,
+  "source": "ghcr.io/easydev-org/easyvm-solaris:smartos-install",
+  "tag": "smartos-install",
+  "title": "smartos-install.qcow2"
+ },
+ "tribblix-install": {
+  "digest": "sha256:b1132f1957ceb1dd9a73afca13524c8798bd36a82e45c89c21679941d0d37209",
+  "size": 1341652992,
+  "source": "ghcr.io/easydev-org/easyvm-solaris:tribblix-install",
+  "tag": "tribblix-install",
+  "title": "tribblix-install.qcow2"
+ },
+ "waydroid-lineage20": {
+  "digest": "sha256:602e42ea5147e7c65a904ece92663646b659d04383afaa30fc16d327542f0904",
+  "size": 2579148853,
+  "source": "ghcr.io/easydev-org/easyvm-linux:waydroid-lineage20",
+  "tag": "waydroid-lineage20",
+  "title": "waydroid-lineage20.raw.zst"
+ },
+ "windows-10": {
+  "digest": "sha256:886607c6807be25969575d4669642b89a4197d0154ecca7e64df9b62132a2960",
+  "size": 5723221279,
+  "source": "ghcr.io/easydev-org/easyvm-windows:windows-10",
+  "tag": "windows-10",
+  "title": "windows-10.raw.zst"
+ },
+ "windows-11": {
+  "digest": "sha256:c0aad42bf2ad828fdc19cceb191e6bca9a15c3c75ff786f5ec7a41456256172e",
+  "size": 10894896649,
+  "source": "ghcr.io/easydev-org/easyvm-windows:windows-11",
+  "tag": "windows-11",
+  "title": "windows-11.raw.zst"
+ },
+ "windows-ltsc": {
+  "digest": "sha256:215f0ee2955139c107735d4713858eb21ce8c38b1add166843cd20a79dc4b5dc",
+  "size": 8075830096,
+  "source": "ghcr.io/easydev-org/easyvm-windows:windows-ltsc",
+  "tag": "windows-ltsc",
+  "title": "windows-ltsc.raw.zst"
+ },
+ "windows-server2025": {
+  "digest": "sha256:6dbf4ce32a5613db728a9fc85289f4084842b1f2f4f7445b8449d56cffc1f212",
+  "size": 4090420448,
+  "source": "ghcr.io/easydev-org/easyvm-windows:windows-server2025",
+  "tag": "windows-server2025",
+  "title": "windows-server2025.raw.zst"
+ },
+ "windows-tiny11": {
+  "digest": "sha256:7d5242845a5f87309a50b20765a8154ff060904af3809188530cfbdc6f00ae38",
+  "size": 9727199968,
+  "source": "ghcr.io/easydev-org/easyvm-windows:windows-tiny11",
+  "tag": "windows-tiny11",
+  "title": "windows-tiny11.raw.zst"
+ },
+ "windows-tiny11core": {
+  "digest": "sha256:ced2e9212769be6fe9b1b875c001b2b65bee4847b18ddd37f8e75030e272bc2c",
+  "size": 7084137054,
+  "source": "ghcr.io/easydev-org/easyvm-windows:windows-tiny11core",
+  "tag": "windows-tiny11core",
+  "title": "windows-tiny11core.raw.zst"
+ }
+}

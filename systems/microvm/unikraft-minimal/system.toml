@@ -1,6 +1,6 @@
 # easyvm-microvm: unikraft-minimal (kernel-only unikernel).
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-unikraft-minimal-kernel"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-unikraft-minimal-kernel"
 as = "unikraft-kernel"
 key = "kernel"
 

@@ -1,6 +1,6 @@
 # easyvm-android: android-blissos-vm (older published image, qcow2+zstd inside a tar).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-android:android-blissos-vm"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:android-blissos-vm"
 as = "android-blissos-vm.blob"
 
 [machine]

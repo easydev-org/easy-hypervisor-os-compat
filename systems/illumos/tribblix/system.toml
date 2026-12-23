@@ -1,6 +1,6 @@
 # easyvm-solaris: tribblix-install (qcow2 v3, zstd-compressed clusters; UEFI/OVMF, VGA console).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-solaris:tribblix-install"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:tribblix-install"
 as = "tribblix-install.blob"
 
 [machine]

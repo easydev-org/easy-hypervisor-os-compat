@@ -1,6 +1,6 @@
 # easyvm-otheros: haiku-install.
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-otheros:haiku-install"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:haiku-install"
         as = "haiku-install.blob"
 
 

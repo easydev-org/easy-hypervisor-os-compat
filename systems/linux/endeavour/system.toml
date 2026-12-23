@@ -1,6 +1,6 @@
 # easyvm-linux: linux-endeavour (published qcow2/raw disk, qemu-era smoke expects BdsDxe: starting).
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-linux:linux-endeavour"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-endeavour"
 as = "linux-endeavour.blob"
 
 [machine]

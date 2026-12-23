@@ -1,6 +1,6 @@
 # easyvm-otheros: reactos-install.
         [artifact]
-        ghcr = "ghcr.io/easydev-org/easyvm-otheros:reactos-install"
+        ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:reactos-install"
         as = "reactos-install.blob"
 
 

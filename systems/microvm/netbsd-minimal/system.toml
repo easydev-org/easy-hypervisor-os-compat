@@ -1,11 +1,11 @@
 # easyvm-microvm: netbsd-minimal (netbsd-MICROVM + rootfs-netbsd-minimal-disk), acpi=off.
 [artifact]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:rootfs-netbsd-minimal-disk"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:rootfs-netbsd-minimal-disk"
 as = "rootfs-netbsd.zst"
 decompress = "zstd"
 
 [[extra]]
-ghcr = "ghcr.io/easydev-org/easyvm-microvm:netbsd-MICROVM"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:netbsd-MICROVM"
 as = "netbsd-MICROVM"
 key = "kernel"
 
