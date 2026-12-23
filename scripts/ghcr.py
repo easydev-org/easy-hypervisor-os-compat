@@ -82,11 +82,13 @@ def push(path: pathlib.Path, tag: str, title: str) -> None:
             conn.request("POST", f"/v2/{REPO}/blobs/uploads/",
                          headers={"Authorization": "Bearer " + tok, "Content-Length": "0"})
             r = conn.getresponse()
-            r.read()
+            body = r.read()
             loc = r.getheader("Location") or r.getheader("location")
             uuid = r.getheader("docker-upload-uuid")
             status = r.status
             conn.close()
+            if status // 100 != 2 or not loc:
+                print(f"upload init status={status} loc={loc!r} body={body[:300]!r}", flush=True)
             if not loc and uuid:
                 loc = f"/v2/{REPO}/blobs/uploads/{uuid}"
             if loc and status // 100 == 2:
