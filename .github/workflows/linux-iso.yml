@@ -69,7 +69,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: download + verify + publish iso-linux-${{ matrix.distro }}
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
           DISTRO: ${{ matrix.distro }}
           FORCE: ${{ inputs.force }}
         run: |

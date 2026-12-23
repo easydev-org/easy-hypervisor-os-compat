@@ -84,7 +84,7 @@ jobs:
 
       - name: build the static ehyp binary
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
         run: |
           set -euo pipefail
           bash scripts/fetch-ehyp.sh "$RUNNER_TEMP/ehyp"
@@ -92,7 +92,7 @@ jobs:
 
       - name: pull the ISO artifact iso-linux-${{ matrix.distro }}
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
         run: |
           set -euo pipefail
           mkdir -p /tmp/isos
@@ -100,7 +100,7 @@ jobs:
 
       - name: bake ${{ matrix.distro }} (extract rootfs -> disk -> desktop smoke -> publish)
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
           EHYP_BIN: ${{ runner.temp }}/ehyp/ehyp
           ISO_DIR: /tmp/isos
           WORK_DIR: ${{ runner.temp }}/bake
