@@ -140,9 +140,9 @@
   "title": "linux-mint.raw.zst"
  },
  "linux-mx": {
-  "digest": "sha256:75223cf07caf47faad33e0903d5db39bd96f526b51f7d0978f87d253b18c2ca1",
-  "size": 3411782006,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-mx",
+  "digest": "sha256:b748e972ff7ffce22e85647c4a5fdffa8e917a2f0448dbd6531da72776215731",
+  "size": 3008256612,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-mx",
   "tag": "linux-mx",
   "title": "linux-mx.raw.zst"
  },
@@ -154,11 +154,11 @@
   "title": "linux-nixos.raw.zst"
  },
  "linux-opensuse-leap-16.1": {
-  "digest": "sha256:0081ea85057ea2983b01db081ae5906b6acd14a36dd04a0a95f5040a21806876",
-  "size": 2595946496,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-opensuse-leap-16.1",
+  "digest": "sha256:9a14962884f12fd2e9da66e761e239e79b31d3f9b8fb14c5c33957b950337414",
+  "size": 886932306,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-opensuse-leap-16.1",
   "tag": "linux-opensuse-leap-16.1",
-  "title": "linux-opensuse-leap-16.1.qcow2"
+  "title": "linux-opensuse-leap-16.1.raw.zst"
  },
  "linux-pearos": {
   "digest": "sha256:0a71da5282a8d246fd01a6b375b18cbd29ba48ddf5d7331968ffa1a933d59816",

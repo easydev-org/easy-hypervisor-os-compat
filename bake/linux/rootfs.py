@@ -92,6 +92,19 @@ DISTROS = {
     "mx": {
         "rootfs": ["/antiX/linuxfs"], "kernel": "/antiX/vmlinuz",
         "initrd": "/antiX/initrd.gz", "patch_initrd_casper": False, "cmdline_extra": "",
+        # antiX/MX initrd only mounts the live /antiX/linuxfs medium; replace it with a
+        # minimal initramfs that insmods ext4 and switch_roots to systemd on the ext4 root.
+        "patch_initrd_minimal": True,
+        "minimal_init": "/usr/lib/systemd/systemd",
+        "minimal_modules": ["usr/lib/modules/6.12.107+deb13-amd64"],
+        "minimal_module_order": ["lib/crc16", "lib/libcrc32c", "crypto/crc32c_generic",
+                                 "arch/x86/crypto/crc32c-intel",
+                                 "fs/mbcache", "fs/jbd2/jbd2", "fs/ext4/ext4",
+                                 "drivers/virtio/virtio_ring", "drivers/virtio/virtio",
+                                 "drivers/virtio/virtio_pci_modern_dev",
+                                 "drivers/virtio/virtio_pci_legacy_dev",
+                                 "drivers/virtio/virtio_pci", "drivers/block/virtio_blk"],
+        "minimal_extra_init": "",
     },
     "cachyos": {
         "rootfs": ["/arch/x86_64/airootfs.sfs"], "kernel": "/arch/boot/x86_64/vmlinuz-linux-cachyos",
@@ -123,6 +136,11 @@ DISTROS = {
         "initrd": "/boot/x86_64/loader/initrd",
         "patch_initrd_casper": False, "cmdline_extra": "",
         "rootfs_ext4_inner": "/LiveOS/rootfs.img",
+        # The Leap 16.1 live root boots into Agama (installer text/web UI on tty1); mask all
+        # installer units so graphical.target starts GDM and autologins the desktop instead.
+        "mask_services": ["agama*", "live-password.service", "live-root-shell.service",
+                          "live-free-space.service", "live-self-update.service",
+                          "checkmedia.service", "agama-certificate-issue.path"],
     },
     "nixos": {
         "rootfs": ["/nix-store.squashfs"], "rootfs_is_nix_store": True,
@@ -172,6 +190,35 @@ def _set_lines(path: pathlib.Path, name: str, line: str, *, header: str) -> None
     out = [l for l in lines if l.split(":", 1)[0] != name]
     out.append(line)
     path.write_text("\n".join(out) + "\n")
+
+
+def mask_systemd_units(root: pathlib.Path, patterns: list[str]) -> None:
+    """Mask units matching any glob pattern: remove their *.wants symlinks and link the unit
+    name to /dev/null in /etc/systemd/system (systemd's masking convention)."""
+    import fnmatch
+    etc_sys = root / "etc/systemd/system"
+    etc_sys.mkdir(parents=True, exist_ok=True)
+    # find candidate unit names in every unit dir
+    names: set[str] = set()
+    for d in (etc_sys, root / "usr/lib/systemd/system", root / "lib/systemd/system"):
+        if not d.is_dir():
+            continue
+        for p in d.iterdir():
+            if any(fnmatch.fnmatch(p.name, pat) for pat in patterns):
+                names.add(p.name)
+    for d in [etc_sys] + [sub for sub in etc_sys.glob("*.wants") if sub.is_dir()]:
+        for p in list(d.iterdir()):
+            if p.name in names or any(fnmatch.fnmatch(p.name, pat) for pat in patterns):
+                if p.is_symlink() or p.is_file():
+                    p.unlink()
+                elif p.is_dir():
+                    shutil.rmtree(p)
+    for name in sorted(names):
+        dst = etc_sys / name
+        if dst.exists() or dst.is_symlink():
+            dst.unlink()
+        dst.symlink_to("/dev/null")
+    log(f"masked systemd units: {sorted(names)}")
 
 
 def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = "easyvm-linux",
@@ -384,6 +431,13 @@ def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = 
                 if session:
                     break
 
+    # openSUSE: /etc/sysconfig/displaymanager DISPLAYMANAGER_AUTOLOGIN overrides gdm's custom.conf
+    dm_sysconf = root / "etc/sysconfig/displaymanager"
+    if dm_sysconf.exists():
+        t = dm_sysconf.read_text()
+        t = re.sub(r'^DISPLAYMANAGER_AUTOLOGIN=.*$', f'DISPLAYMANAGER_AUTOLOGIN="{username}"', t, flags=re.M)
+        t = re.sub(r'^DISPLAYMANAGER_PASSWORD_LESS_LOGIN=.*$', 'DISPLAYMANAGER_PASSWORD_LESS_LOGIN="no"', t, flags=re.M)
+        dm_sysconf.write_text(t)
     if (root / "etc/gdm3").exists() or (root / "etc/gdm").exists():
         gdm = root / ("etc/gdm3/custom.conf" if (root / "etc/gdm3").exists() else "etc/gdm/custom.conf")
         _set_kv(gdm, "daemon", "AutomaticLoginEnable", "true")
@@ -699,35 +753,34 @@ def patch_initrd_archiso(initrd: pathlib.Path, work: pathlib.Path) -> pathlib.Pa
     return out
 
 
-def patch_initrd_nixos(initrd: pathlib.Path, work: pathlib.Path, rootdir: pathlib.Path,
-                        root_uuid: str, init_path: str, modules_rel: str) -> pathlib.Path:
-    """Build a minimal busybox initramfs for a NixOS root=UUID disk.
+def patch_initrd_minimal(initrd: pathlib.Path, work: pathlib.Path, rootdir: pathlib.Path,
+                         root_uuid: str, init_path: str, modules_rel: list[str],
+                         module_order: list[str], *, label: str = "minimal",
+                         extra_init: str = "") -> pathlib.Path:
+    """Build a minimal busybox initramfs that boots a plain root=UUID ext4 disk.
 
-    The stock NixOS ISO initrd is live-medium only: its module tree has no ext4/virtio_blk
-    and it never switch_roots onto a normal partition. We build a tiny gzip cpio with a
-    static busybox, the handful of kernel modules needed for virtio-blk + ext4 (taken from
-    the kernel module tree already extracted into the rootfs), and an init script that
-    mounts the ext4 root and hands over to the NixOS Stage-2 prepare-root script.
+    Used for distros whose stock ISO initrd is live-medium only (NixOS ISO: no ext4/virtio
+    modules, no root=UUID; MX/antiX: init only looks for /antiX/linuxfs). We build a tiny
+    gzip cpio with a static busybox, the handful of kernel modules needed for virtio-blk +
+    ext4 (taken from the module tree already extracted into the rootfs), and an init script
+    that insmods them, mounts the ext4 root and hands over to `init_path` (or switch_root).
     """
     busybox = pathlib.Path("/bin/busybox")
     if not busybox.exists():
         busybox = pathlib.Path(shutil.which("busybox") or "/bin/busybox")
     if not busybox.exists():
-        raise RuntimeError("patch_initrd_nixos: static busybox not found (install busybox-static)")
-    # the ISO's /nix-store.squashfs is unpacked without a leading nix/store, then moved under /nix
+        raise RuntimeError(f"patch_initrd_{label}: static busybox not found (install busybox-static)")
     mods_dir = None
-    for cand in (rootdir / "nix/store" / modules_rel / "kernel",
-                 rootdir / "nix" / modules_rel / "kernel"):
-        if cand.exists():
-            mods_dir = cand
+    for rel in modules_rel:
+        for cand in (rootdir / rel, rootdir / "nix" / rel):
+            if (cand / "kernel").exists():
+                mods_dir = cand / "kernel"
+                break
+        if mods_dir:
             break
     if mods_dir is None:
-        raise RuntimeError(f"patch_initrd_nixos: module tree {modules_rel} not found under {rootdir}/nix")
-    order = ["lib/crc/crc16", "fs/mbcache", "fs/jbd2/jbd2", "fs/ext4/ext4",
-             "drivers/virtio/virtio_ring", "drivers/virtio/virtio",
-             "drivers/virtio/virtio_pci_modern_dev", "drivers/virtio/virtio_pci_legacy_dev",
-             "drivers/virtio/virtio_pci", "drivers/block/virtio_blk"]
-    stage = work / "nix-initrd"
+        raise RuntimeError(f"patch_initrd_{label}: module tree {modules_rel} not found under {rootdir}")
+    stage = work / "min-initrd"
     if stage.exists():
         shutil.rmtree(stage)
     (stage / "bin").mkdir(parents=True)
@@ -740,7 +793,7 @@ def patch_initrd_nixos(initrd: pathlib.Path, work: pathlib.Path, rootdir: pathli
                  "mkdir", "cat", "echo", "ls", "dmesg"):
         os.symlink("busybox", stage / "bin" / name)
     loaded = []
-    for rel in order:
+    for rel in module_order:
         found = None
         for ext in (".ko.xz", ".ko.zst", ".ko"):
             cand = mods_dir / (rel + ext)
@@ -768,17 +821,18 @@ for m in {' '.join(loaded)}; do insmod /mods/$m.ko 2>/dev/null; done
 sleep 2
 rootdev=$(blkid -U "{root_uuid}" 2>/dev/null | head -n 1)
 [ -z "$rootdev" ] && rootdev=/dev/vda2
-echo "nix-initrd: mounting $rootdev on /sysroot"
+echo "{label}-initrd: mounting $rootdev on /sysroot"
 mount -t ext4 -o rw "$rootdev" /sysroot || exec sh
-if [ ! -x "/sysroot{init_path}" ]; then
-  echo "nix-initrd: {init_path} missing"
-  exec sh
-fi
-mkdir -p /sysroot/proc /sysroot/sys /sysroot/dev /sysroot/run /sysroot/tmp /sysroot/etc/nixos
+mkdir -p /sysroot/proc /sysroot/sys /sysroot/dev /sysroot/run /sysroot/tmp
 mount --move /proc /sysroot/proc
 mount --move /sys /sysroot/sys
 mount --move /dev /sysroot/dev
-exec switch_root /sysroot "{init_path}"
+{extra_init}
+if [ -x "/sysroot{init_path}" ]; then
+  exec switch_root /sysroot "{init_path}"
+fi
+echo "{label}-initrd: {init_path} missing on root"
+exec sh
 """
     (stage / "init").write_text(init_script)
     (stage / "init").chmod(0o755)
@@ -787,7 +841,7 @@ exec switch_root /sysroot "{init_path}"
     out.write_bytes(subprocess.run(["gzip", "-c", "-9"], input=cpio,
                                    capture_output=True, check=True).stdout)
     shutil.rmtree(stage, ignore_errors=True)
-    log(f"nixos initrd built: busybox + {len(loaded)} modules ({', '.join(loaded)}), "
+    log(f"{label} initrd built: busybox + {len(loaded)} modules ({', '.join(loaded)}), "
         f"{len(out.read_bytes())} bytes")
     return out
 
@@ -911,7 +965,11 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         initrd_drop: list[str] | None = None,
         rootfs_ext4_inner: str | None = None,
         patch_initrd_nixos_mode: bool = False, nixos_init: str = "",
-        nixos_modules: str = "") -> pathlib.Path:
+        nixos_modules: str = "", mask_services: list[str] | None = None,
+        patch_initrd_minimal_mode: bool = False, minimal_init: str = "",
+        minimal_modules: list[str] | None = None,
+        minimal_module_order: list[str] | None = None,
+        minimal_extra_init: str = "") -> pathlib.Path:
     work.mkdir(parents=True, exist_ok=True)
     media = work / "media"
     log(f"extracting rootfs/kernel/initrd from {disk_iso.name}")
@@ -1062,6 +1120,8 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         log("nixos: built root around /nix store")
     else:
         patch_root(rootdir, password=password, hostname=hostname, username=username)
+        if mask_services:
+            mask_systemd_units(rootdir, mask_services)
     # multi-layer live rootfs (e.g. Manjaro: rootfs + desktopfs + mhwdfs + livefs): overlay the
     # remaining layers on top of the base rootdir, later layers override earlier files.
     if not rootfs_is_nix_store and overlay_layers:
@@ -1113,9 +1173,20 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         initrd = patch_initrd(initrd, work)
     elif patch_initrd_arch:
         initrd = patch_initrd_archiso(initrd, work)
-    if patch_initrd_nixos_mode:
-        initrd = patch_initrd_nixos(initrd, work, rootdir, root_uuid,
-                                    nixos_init, nixos_modules)
+    if patch_initrd_minimal_mode:
+        initrd = patch_initrd_minimal(
+            initrd, work, rootdir, root_uuid, minimal_init,
+            minimal_modules or [], minimal_module_order or [],
+            label="mx", extra_init=minimal_extra_init)
+    elif patch_initrd_nixos_mode:
+        initrd = patch_initrd_minimal(
+            initrd, work, rootdir, root_uuid, nixos_init,
+            [f"nix/store/{nixos_modules}", nixos_modules],
+            ["lib/crc/crc16", "fs/mbcache", "fs/jbd2/jbd2", "fs/ext4/ext4",
+             "drivers/virtio/virtio_ring", "drivers/virtio/virtio",
+             "drivers/virtio/virtio_pci_modern_dev", "drivers/virtio/virtio_pci_legacy_dev",
+             "drivers/virtio/virtio_pci", "drivers/block/virtio_blk"],
+            label="nixos")
     if initrd_drop:
         initrd = patch_initrd_drop(initrd, work, initrd_drop)
     shutil.copyfile(initrd, boot / "initrd")
@@ -1167,6 +1238,11 @@ def main() -> int:
     patch_initrd_nixos = False
     nixos_init = ""
     nixos_modules = ""
+    patch_initrd_minimal_flag = False
+    minimal_init = ""
+    minimal_modules: list[str] = []
+    minimal_module_order: list[str] = []
+    minimal_extra_init = ""
     if args.distro:
         d = DISTROS[args.distro]
         args.rootfs = args.rootfs or d["rootfs"]
@@ -1181,6 +1257,11 @@ def main() -> int:
         nixos_init = d.get("nixos_init", "")
         nixos_modules = d.get("nixos_modules", "")
         patch_initrd_nixos = bool(d.get("patch_initrd_nixos"))
+        patch_initrd_minimal_flag = bool(d.get("patch_initrd_minimal"))
+        minimal_init = d.get("minimal_init", "")
+        minimal_modules = d.get("minimal_modules", [])
+        minimal_module_order = d.get("minimal_module_order", [])
+        minimal_extra_init = d.get("minimal_extra_init", "")
     if not (args.rootfs and args.kernel and args.initrd):
         ap.error("give --distro or all of --rootfs/--kernel/--initrd")
     disk = run(pathlib.Path(args.iso), pathlib.Path(args.work),
@@ -1193,7 +1274,12 @@ def main() -> int:
                initrd_drop=(DISTROS[args.distro].get("initrd_drop") if args.distro else None),
                rootfs_ext4_inner=(DISTROS[args.distro].get("rootfs_ext4_inner") if args.distro else None),
                patch_initrd_nixos_mode=patch_initrd_nixos, nixos_init=nixos_init,
-               nixos_modules=nixos_modules)
+               nixos_modules=nixos_modules,
+               mask_services=(DISTROS[args.distro].get("mask_services") if args.distro else None),
+               patch_initrd_minimal_mode=patch_initrd_minimal_flag,
+               minimal_init=minimal_init, minimal_modules=minimal_modules,
+               minimal_module_order=minimal_module_order,
+               minimal_extra_init=minimal_extra_init)
     if args.publish:
         out = pathlib.Path(args.work) / "disk.raw.zst"
         publish_raw_zst(disk, out)
