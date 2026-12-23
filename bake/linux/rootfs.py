@@ -736,15 +736,20 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
     log(f"extracting rootfs/kernel/initrd from {disk_iso.name}")
     candidates = [rootfs_member] if isinstance(rootfs_member, str) else list(rootfs_member)
     rootfs_member = None
-    for cand in candidates:
+    chosen_idx = 0
+    for idx, cand in enumerate(candidates):
         try:
             rootfs = extract_from_iso(disk_iso, cand, media / "rootfs.squashfs")
             rootfs_member = cand
+            chosen_idx = idx
             break
         except Exception:
             continue
     if rootfs_member is None:
         raise RuntimeError(f"none of the rootfs candidates exist in {disk_iso}: {candidates}")
+    # layers only apply to a multi-layer preset whose FIRST candidate exists (e.g. Manjaro);
+    # an alternate candidate (e.g. kubuntu's /casper/filesystem.squashfs) is a single-layer rootfs.
+    overlay_layers = candidates[1:] if chosen_idx == 0 else []
     kernel = extract_from_iso(disk_iso, kernel_member, media / "vmlinuz")
     initrd = extract_from_iso(disk_iso, initrd_member, media / "initrd")
     esp_mib = ESP_MIB
@@ -813,8 +818,8 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         patch_root(rootdir, password=password, hostname=hostname, username=username)
     # multi-layer live rootfs (e.g. Manjaro: rootfs + desktopfs + mhwdfs + livefs): overlay the
     # remaining layers on top of the base rootdir, later layers override earlier files.
-    if not rootfs_is_nix_store and len(candidates) > 1:
-        for i, extra_member in enumerate(candidates[1:], start=1):
+    if not rootfs_is_nix_store and overlay_layers:
+        for i, extra_member in enumerate(overlay_layers, start=1):
             extra_file = media / f"rootfs-layer{i}.squashfs"
             try:
                 extract_from_iso(disk_iso, extra_member, extra_file)

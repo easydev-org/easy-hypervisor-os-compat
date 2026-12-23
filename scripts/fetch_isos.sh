@@ -71,5 +71,8 @@ fetch fedora-workstation 'https://dl.fedoraproject.org/pub/fedora/linux/releases
 fetch opensuse-leap-16.1 'https://download.opensuse.org/distribution/leap/16.1/offline/Leap-16.1-offline-installer-x86_64-Build60.2.install.iso' ''
 fetch_ghcr mx 'iso-mx-xfce' '25b5ce20caeee1b0e50507291df5ac8a8211b1b9999d8dd7416da9b66ed9fbf9'
 fetch_ghcr pearos 'iso-pearos' '9f3cab6015c99cf013d4a0d62a04312809c6a2d21999a00463ebbb6ea125452c'
+# Oracle Solaris 11.4 text installer: Oracle's own download requires an Oracle account
+# (edelivery login), so the archive.org mirror of the same official ISO is used.
+fetch solaris 'https://archive.org/download/oracle-solaris-11.4/sol-11_4-text-x86.iso' ''
 wait
 echo "fetch_isos: done"

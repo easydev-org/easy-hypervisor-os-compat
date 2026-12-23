@@ -32,6 +32,10 @@ for d in "$@"; do
     done
     work="$WORK_ROOT/$d-rootfs"
     rm -rf "$work" "$WORK_ROOT/$d-smoke" "$WORK_ROOT/$d-smoke-ghcr"
+    # ehyp's firmware=ovmf/bios expects the host's OVMF + SeaBIOS images
+    for fw in /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_VARS_4M.fd; do
+        [ -f "$fw" ] || { echo "missing $fw — apt-get install -y ovmf seabios" >&2; exit 1; }
+    done
     echo "--- build $d"
     python3 -u -m bake.linux.rootfs --iso "$iso" --work "$work" --distro "$d" \
         --hostname "easyvm-$d" --disk-gb 64 2>&1 | tee "$WORK_ROOT/$d-bake.log"
