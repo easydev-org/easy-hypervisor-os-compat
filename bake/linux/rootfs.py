@@ -848,8 +848,12 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
             shutil.rmtree(tmp)
         tmp.mkdir(parents=True)
         log(f"unsquashfs outer {rootfs.name} -> {tmp}")
-        shr("unsquashfs", "-no-xattrs", "-f", "-d", str(tmp), str(rootfs),
-            stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+        r = subprocess.run(["unsquashfs", "-no-xattrs", "-f", "-d", str(tmp), str(rootfs)],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if r.returncode != 0:
+            tail = (r.stdout or b"")[-1500:].decode("utf-8", "replace")
+            log(f"unsquashfs outer failed rc={r.returncode}:\n{tail}")
+            raise RuntimeError(f"unsquashfs outer failed rc={r.returncode}")
         inner = tmp / rootfs_ext4_inner.lstrip("/")
         if not inner.exists():
             raise RuntimeError(f"inner ext4 image {rootfs_ext4_inner} not found under {tmp}")
@@ -865,8 +869,12 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         inner = None
     elif magic == b"hsqs":
         log(f"unsquashfs {rootfs.name} ({rootfs.stat().st_size} bytes) -> {rootdir}")
-        shr("unsquashfs", "-no-xattrs", "-f", "-d", str(rootdir), str(rootfs),
-            stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+        r = subprocess.run(["unsquashfs", "-no-xattrs", "-f", "-d", str(rootdir), str(rootfs)],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if r.returncode != 0:
+            tail = (r.stdout or b"")[-1500:].decode("utf-8", "replace")
+            log(f"unsquashfs failed rc={r.returncode}:\n{tail}")
+            raise RuntimeError(f"unsquashfs failed rc={r.returncode}")
     elif magic == b"\xe2\xe1\xf5\xe0" or rootfs.read_bytes()[1024:1028] == b"\xe2\xe1\xf5\xe0":
         # Fedora 45 Workstation ships an EROFS live root (older erofs-utils 1.9.1 cannot decode
         # it; use the locally built 1.9.4 at /tmp/erofs-utils/fsck/fsck.erofs when present).
