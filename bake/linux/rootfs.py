@@ -314,8 +314,24 @@ def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = 
         return False
     if _has_dm():
         dt = etc_sys / "default.target"
+        # The live ISO often ships default.target -> multi-user.target; switch it to graphical.
+        if dt.is_symlink() and "multi-user" in os.readlink(dt):
+            dt.unlink()
         if not dt.exists() and not dt.is_symlink():
             dt.symlink_to("/usr/lib/systemd/system/graphical.target")
+    # A DM binary installed without the display-manager.service alias (EndeavourOS ships
+    # plasmalogin but no alias): wire the alias so graphical.target actually starts it.
+    dm_link = etc_sys / "display-manager.service"
+    if not dm_link.exists() and not dm_link.is_symlink():
+        for unit in ("/usr/lib/systemd/system/plasmalogin.service",
+                     "/usr/lib/systemd/system/sddm.service",
+                     "/usr/lib/systemd/system/gdm.service",
+                     "/usr/lib/systemd/system/gdm3.service",
+                     "/usr/lib/systemd/system/lightdm.service",
+                     "/usr/lib/systemd/system/ly.service"):
+            if (root / unit.lstrip("/")).exists():
+                dm_link.symlink_to(unit)
+                break
 
     # 7. autologin, per display manager that exists on the disk
     def _set_kv(path: pathlib.Path, section: str, key: str, val: str) -> None:
