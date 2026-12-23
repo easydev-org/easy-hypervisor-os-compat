@@ -105,7 +105,7 @@ ehyp `serve` 的控制面已经支持：`launch`（TOML 或 easyvm 风格字段�
 | Android | 3 | `walk83.py` 跑 `blissos16/steps/install.walk` 重新烤 blissos（修复本次 deflate/ESP 问题的根本办法：让 ehyp 自己烤，盘就是干净的）；`blissos-vm`/`waydroid` 保留镜像来源但复制到本仓库 | 这次 `android/blissos` 失败很可能正是旧盘烤坏（qemu 写出 deflate 压缩簇）；重烤后 ehyp 直接 PASS |
 | otheros | 9 | `walk83.py` 跑 haiku/reactos 的 `install.walk`；其余 7 个为镜像制备：haiku 需 ACPI 关机（见 ehyp 改动）、redox 用 `scripts/assemble-redox-disk.py`、hurd/toaru/sculpt/kolibri/aros/9front 取上游 ISO/镜像后原样放入本仓库 tag（无需安装） | Haiku 关机：给 ehyp 加 `acpi power`（或 shim 用 `key`/`stop` 不可靠，必须 acpi）；其余 6 个“安装”定义为下载+校验+规范化上传 |
 | microvm | 38 | 由本仓库 CI 自建：`microvm-bzImage` 用 `kernel.py` 的 pinned 源码构建；Linux rootfs 用 LXC/发行版 rootfs tarball + `mke2fs -d`（不需要 qemu）写盘；Arch 桌面变体按原 `archboot` 思路改成“ehyp 启动 guest 跑 pacman 安装桌面”或 chroot（按可行性择优）；BSD 用上游 MICROVM 内核 + `mke2fs`/`makefs` | 去掉 easyfsmod appliance 的 qemu 启动：mkfs 用 e2fsprogs host 工具；需要 guest 内命令时用 ehyp serve 启动 |
-| FileOS | 7 | 复用 `easy-vm-filemod/fileos` 的 builder，但把 `easyfsmod` 的 appliance 启动改为 ehyp（appliance 盘与内核在本仓库）；或在 CI 里直接按 builder 逻辑用 `mke2fs -d` + 文件注入重建 7 个镜像 | 需要把 `easyfsmod` 的 `internal/vm`（qemu launch）替换成 ehyp serve；范围大，列为 P2 |
+| FileOS（已移出兼容矩阵） | 7 | 复用 `easy-vm-filemod/fileos` 的 builder，但把 `easyfsmod` 的 appliance 启动改为 ehyp（appliance 盘与内核在本仓库）；或在 CI 里直接按 builder 逻辑用 `mke2fs -d` + 文件注入重建 7 个镜像 | 需要把 `easyfsmod` 的 `internal/vm`（qemu launch）替换成 ehyp serve；范围大，列为 P2 |
 
 ---
 

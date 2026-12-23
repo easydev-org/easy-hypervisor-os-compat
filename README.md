@@ -29,7 +29,6 @@ systems/macos/<release>/system.toml     3 macOS (14 + 15/26 upgraded from 14)
 systems/android/<flavour>/system.toml   2 Android-x86 disks
 systems/otheros/<name>/system.toml      9 other OS
 systems/microvm/<name>/system.toml      38 microvm guests (14 headless + 24 Arch desktops)
-systems/fileos/<os>/system.toml         7 FileOS agent appliances
 ```
 
 ## Run locally
@@ -48,7 +47,7 @@ Pulled artifacts are cached under `$WORK/.cache/` when `CACHE=1` is set.
 ## CI
 
 `smoke.yml` takes `system` (one id, blank = all), `group` (`linux`, `bsd`, `illumos`, `windows`,
-`macos`, `android`, `otheros`, `microvm`, `fileos`), and `ehyp_ref` (default `main`). The
+`macos`, `android`, `otheros`, `microvm`), and `ehyp_ref` (default `main`). The
 `ehyp` job builds the static binary once from `easy-hypervisor` and every smoke job downloads that
 artifact, so there is no external token requirement.
 

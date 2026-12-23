@@ -61,27 +61,30 @@ DISTROS = {
     },
     "mint": {
         "rootfs": ["/casper/filesystem.squashfs"], "kernel": "/casper/vmlinuz",
-        "initrd": "/casper/initrd", "patch_initrd_casper": True, "cmdline_extra": "",
+        "initrd": "/casper/initrd.lz", "patch_initrd_casper": True, "cmdline_extra": "",
     },
     "popos": {
-        "rootfs": ["/casper/filesystem.squashfs"], "kernel": "/casper/vmlinuz",
-        "initrd": "/casper/initrd", "patch_initrd_casper": True, "cmdline_extra": "",
+        "rootfs": ["/casper_pop-os_26.04_amd64_generic_debug_184/filesystem.squashfs"],
+        "kernel": "/casper_pop-os_26.04_amd64_generic_debug_184/vmlinuz.efi",
+        "initrd": "/casper_pop-os_26.04_amd64_generic_debug_184/initrd.gz",
+        "patch_initrd_casper": False, "cmdline_extra": "",
     },
     "anduinos": {
-        "rootfs": ["/casper/filesystem.squashfs"], "kernel": "/casper/vmlinuz",
-        "initrd": "/casper/initrd", "patch_initrd_casper": True, "cmdline_extra": "",
+        "rootfs": ["/LiveOS/rootfs.squashfs"], "kernel": "/LiveOS/vmlinuz",
+        "initrd": "/LiveOS/initrd", "patch_initrd_casper": False, "cmdline_extra": "",
     },
     "zorin": {
         "rootfs": ["/casper/filesystem.squashfs"], "kernel": "/casper/vmlinuz",
-        "initrd": "/casper/initrd", "patch_initrd_casper": True, "cmdline_extra": "",
+        "initrd": "/casper/initrd.zstd", "patch_initrd_casper": True, "cmdline_extra": "",
     },
     "pearos": {
-        "rootfs": ["/casper/filesystem.squashfs"], "kernel": "/casper/vmlinuz",
-        "initrd": "/casper/initrd", "patch_initrd_casper": True, "cmdline_extra": "",
+        "rootfs": ["/arch/x86_64/airootfs.sfs"], "kernel": "/arch/boot/x86_64/vmlinuz-linux",
+        "initrd": "/arch/boot/x86_64/initramfs-linux.img",
+        "patch_initrd_casper": False, "patch_initrd_arch": True, "cmdline_extra": "",
     },
     "mx": {
-        "rootfs": ["/live/linuxfs"], "kernel": "/live/vmlinuz",
-        "initrd": "/live/initrd.gz", "patch_initrd_casper": False, "cmdline_extra": "",
+        "rootfs": ["/antiX/linuxfs"], "kernel": "/antiX/vmlinuz",
+        "initrd": "/antiX/initrd.gz", "patch_initrd_casper": False, "cmdline_extra": "",
     },
     "cachyos": {
         "rootfs": ["/arch/x86_64/airootfs.sfs"], "kernel": "/arch/boot/x86_64/vmlinuz-linux-cachyos",
@@ -94,21 +97,31 @@ DISTROS = {
         "patch_initrd_casper": False, "patch_initrd_arch": True, "cmdline_extra": "",
     },
     "manjaro": {
-        "rootfs": ["/manjaro/x86_64/rootfs.sfs"], "kernel": "/boot/vmlinuz-x86_64",
+        "rootfs": ["/manjaro/x86_64/rootfs.sfs", "/manjaro/x86_64/desktopfs.sfs",
+                   "/manjaro/x86_64/mhwdfs.sfs", "/manjaro/x86_64/livefs.sfs"],
+        "kernel": "/boot/vmlinuz-x86_64",
         "initrd": "/boot/initramfs-x86_64.img",
         "patch_initrd_casper": False, "patch_initrd_arch": True, "cmdline_extra": "",
     },
     "fedora-workstation": {
-        "rootfs": ["/LiveOS/squashfs.img"], "kernel": "/images/pxeboot/vmlinuz",
-        "initrd": "/images/pxeboot/initrd.img", "patch_initrd_casper": False, "cmdline_extra": "",
+        "rootfs": ["/LiveOS/squashfs.img"],
+        "kernel": "/boot/x86_64/loader/linux",
+        "initrd": "/boot/x86_64/loader/initrd",
+        "patch_initrd_casper": False, "cmdline_extra": "",
     },
     "opensuse-leap-16.1": {
-        "rootfs": ["/LiveOS/rootfs.img"], "kernel": "/boot/x86_64/loader/linux",
-        "initrd": "/boot/x86_64/loader/initrd", "patch_initrd_casper": False, "cmdline_extra": "",
+        "rootfs": ["/LiveOS/rootfs.img", "/suse/x86_64/suse-leap-16.1-GM/root"],
+        "kernel": "/boot/x86_64/loader/linux",
+        "initrd": "/boot/x86_64/loader/initrd",
+        "patch_initrd_casper": False, "cmdline_extra": "",
     },
     "nixos": {
-        "rootfs": ["/nix-store.squashfs"], "kernel": "/boot/bzImage",
-        "initrd": "/boot/initrd", "patch_initrd_casper": False, "cmdline_extra": "",
+        "rootfs": ["/nix-store.squashfs"], "rootfs_is_nix_store": True,
+        "kernel": "/boot/nix/store/cya1yc9cwx80ll11scyrilg8ng9n2zab-linux-7.3.7/bzImage",
+        "initrd": "/boot/nix/store/nflyz0jkjhnmyjb920mcgdcly02ybcnk-initrd-linux-7.3.7/initrd",
+        "patch_initrd_casper": False,
+        # the squashfs is only /nix; the real init is the nixos-system generation inside it
+        "cmdline_extra": "init=/nix/store/6yvk0j04fcym490w9q9wxf11wqsnd441-nixos-system-nixos-26.11.743.3fa8acbc070d/init",
     },
 }
 
@@ -131,144 +144,291 @@ def extract_from_iso(iso: pathlib.Path, member: str, out: pathlib.Path) -> pathl
     return out
 
 
-def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = "easyvm-linux") -> None:
-    """Offline tweaks applied to the unpacked rootfs directory."""
-    # 1. passwords: root + first uid>=1000 user
+def _core_owner(name: str, passwd: str, gid: int = 0) -> tuple[int, int]:
+    """uid/gid of an existing account (so files we create stay owned consistently)."""
+    m = re.search(rf"^{re.escape(name)}:x:(\d+):(\d+):", passwd, re.M)
+    if m:
+        return int(m.group(1)), int(m.group(2))
+    return 0, gid
+
+
+def _set_lines(path: pathlib.Path, name: str, line: str, *, header: str) -> None:
+    """Replace the `name:` line in a passwd/shadow/group/gshadow file or append it."""
+    lines = path.read_text().splitlines() if path.exists() else []
+    out = [l for l in lines if l.split(":", 1)[0] != name]
+    out.append(line)
+    path.write_text("\n".join(out) + "\n")
+
+
+def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = "easyvm-linux",
+               username: str = "vmuser") -> None:
+    """Offline tweaks applied to the unpacked rootfs directory.
+
+    Makes the disk an actually usable desktop: one normal account (`vmuser`, uid 1000, password
+    in /etc/shadow, sudo, home dir), graphical autologin into the distro's own display manager
+    (gdm3 / sddm / plasmalogin / lightdm / greetd), no first-login wizard, plus a serial getty.
+    """
     h = _hash_pw(password)
-    shadow = root / "etc/shadow"
-    if shadow.exists():
-        out = []
-        for line in shadow.read_text().splitlines():
-            f = line.split(":")
-            if len(f) >= 2:
-                if f[0] == "root":
-                    f[1] = h
+    passwd_p = root / "etc/passwd"
+    shadow_p = root / "etc/shadow"
+    group_p = root / "etc/group"
+    gshadow_p = root / "etc/gshadow"
+    passwd = passwd_p.read_text()
+
+    # 1. one normal human account: rename the first uid 1000..30000 user, or create uid 1000.
+    humans = []
+    for line in passwd.splitlines():
+        f = line.split(":")
+        if len(f) >= 7 and f[2].isdigit() and 1000 <= int(f[2]) < 30000 and f[0] != "nobody":
+            humans.append(f)
+    uid, gid = 1000, 1000
+    old_home = None
+    if humans:
+        f = humans[0]
+        uid, gid, old_name, old_home = int(f[2]), int(f[3]), f[0], f[5]
+        for p in (passwd_p, shadow_p, group_p, gshadow_p):
+            if not p.exists():
+                continue
+            lines = []
+            for l in p.read_text().splitlines():
+                parts = l.split(":")
+                if parts[0] == old_name:
+                    parts[0] = username
+                if p == passwd_p and len(parts) >= 7 and parts[0] == username:
+                    parts[5] = f"/home/{username}"
+                if p == group_p and len(parts) >= 4 and parts[0] == old_name and parts[2] == str(gid):
+                    parts[0] = username
+                lines.append(":".join(parts))
+            p.write_text("\n".join(lines) + "\n")
+        # drop any other human accounts so only one login exists
+        for extra in humans[1:]:
+            for p in (passwd_p, shadow_p, group_p, gshadow_p):
+                if not p.exists():
+                    continue
+                out = [l for l in p.read_text().splitlines()
+                       if l.split(":", 1)[0] not in (extra[0],)]
+                p.write_text("\n".join(out) + "\n")
+        passwd = passwd_p.read_text()
+    else:
+        # no human account: create user + group at uid/gid 1000
+        if not any(l.split(":")[0] == username for l in passwd_p.read_text().splitlines()):
+            passwd_p.write_text(passwd.rstrip("\n") + "\n"
+                                f"{username}:x:{uid}:{gid}:{username}:/home/{username}:/bin/bash\n")
+        if group_p.exists() and not any(l.split(":")[0] == username
+                                        for l in group_p.read_text().splitlines()):
+            group_p.write_text(group_p.read_text().rstrip("\n") + f"\n{username}:x:{gid}:\n")
+        if gshadow_p.exists() and not any(l.split(":")[0] == username
+                                          for l in gshadow_p.read_text().splitlines()):
+            gshadow_p.write_text(gshadow_p.read_text().rstrip("\n") + f"\n{username}:!::\n")
+        passwd = passwd_p.read_text()
+
+    # 2. passwords (root + vmuser) and unexpired shadow fields
+    root_uid, root_gid = _core_owner("root", passwd)
+    for who in ("root", username):
+        _set_lines(shadow_p, who, f"{who}:{h}:20000:0:99999:7:::", header="")
+    # shadow line format: name:passwd:lastchg:min:max:warn:inactive:expire:reserved
+
+    # 3. home directory from /etc/skel, owned by uid:gid
+    home = root / "home" / username
+    if old_home and old_home != f"/home/{username}":
+        old_p = root / old_home.lstrip("/")
+        if old_p.exists() and not home.exists():
+            old_p.rename(home)
+    skel = root / "etc/skel"
+    if not home.exists():
+        home.mkdir(parents=True, exist_ok=True)
+        if skel.exists():
+            import shutil as _sh
+            for item in skel.iterdir():
+                dst = home / item.name
+                if item.is_dir() and not item.is_symlink():
+                    _sh.copytree(item, dst, symlinks=True, dirs_exist_ok=True)
                 else:
-                    try:
-                        pw = (root / "etc/passwd").read_text()
-                        m = re.search(rf"^{re.escape(f[0])}:x:(\d+):", pw, re.M)
-                        if m and int(m.group(1)) >= 1000 and int(m.group(1)) < 65534:
-                            f[1] = h
-                    except Exception:
-                        pass
-            out.append(":".join(f))
-        shadow.write_text("\n".join(out) + "\n")
-    # 2. serial console getty so `login:` appears on ttyS0 for smoke
+                    _sh.copy2(item, dst)
+    for p in [home, *home.rglob("*")]:
+        try:
+            os.lchown(p, uid, gid)
+        except Exception:
+            pass
+    os.chmod(home, 0o755)
+
+    # 4. sudo / wheel membership + NOPASSWD
+    for grp in ("sudo", "wheel"):
+        if group_p.exists():
+            out = []
+            for l in group_p.read_text().splitlines():
+                f = l.split(":")
+                if f[0] == grp and len(f) >= 4:
+                    members = [m for m in f[3].split(",") if m]
+                    if username not in members:
+                        members.append(username)
+                    f[3] = ",".join(members)
+                    l = ":".join(f)
+                out.append(l)
+            group_p.write_text("\n".join(out) + "\n")
+    sd = root / "etc/sudoers.d"
+    sd.mkdir(parents=True, exist_ok=True)
+    (sd / "90-easyvm").write_text(f"{username} ALL=(ALL) NOPASSWD: ALL\n")
+    os.chmod(sd / "90-easyvm", 0o440)
+    sudoers = root / "etc/sudoers"
+    if sudoers.exists():
+        txt = sudoers.read_text()
+        if "includedir /etc/sudoers.d" not in txt:
+            sudoers.write_text(txt.rstrip("\n") + "\n@includedir /etc/sudoers.d\n")
+
+    # 5. hostname + serial console getty
+    try:
+        (root / "etc/hostname").write_text(hostname + "\n")
+    except Exception:
+        pass
     wants = root / "etc/systemd/system/getty.target.wants"
     wants.mkdir(parents=True, exist_ok=True)
     link = wants / "serial-getty@ttyS0.service"
     if not link.exists() and not link.is_symlink():
         link.symlink_to("/lib/systemd/system/serial-getty@.service")
-    # 3. hostname
-    try:
-        (root / "etc/hostname").write_text(hostname + "\n")
-    except Exception:
-        pass
-    # 4. keep root login usable on serial without a password prompt loop issue
     try:
         (root / "etc/securetty").write_text((root / "etc/securetty").read_text() + "\nttyS0\n")
     except Exception:
         pass
 
+    # 6. default graphical target (when the distro ships a display manager)
+    etc_sys = root / "etc/systemd/system"
+    etc_sys.mkdir(parents=True, exist_ok=True)
+    def _has_dm() -> bool:
+        for cand in ("usr/lib/systemd/system/gdm3.service", "lib/systemd/system/gdm3.service",
+                     "usr/lib/systemd/system/gdm.service", "lib/systemd/system/gdm.service",
+                     "usr/lib/systemd/system/sddm.service", "usr/lib/systemd/system/plasmalogin.service",
+                     "usr/lib/systemd/system/lightdm.service", "usr/lib/systemd/system/greetd.service",
+                     "etc/systemd/system/display-manager.service"):
+            if (root / cand).exists() or (root / cand).is_symlink():
+                return True
+        return False
+    if _has_dm():
+        dt = etc_sys / "default.target"
+        if not dt.exists() and not dt.is_symlink():
+            dt.symlink_to("/usr/lib/systemd/system/graphical.target")
 
-def patch_initrd(initrd: pathlib.Path, work: pathlib.Path, *, drop_casper: bool = True) -> pathlib.Path:
-    """Rewrite the Ubuntu live initrd so it boots a plain root=UUID partition.
-
-    The ISO's initrd is a chain of concatenated newc cpio archives, the last zstd-compressed one
-    carrying /scripts + /conf (initramfs-tools). Its conf/conf.d/default-boot-to-casper.conf sets
-    BOOT=casper, which makes init wait for a live medium and fail with "Unable to find a medium
-    containing a live file system" on a normal disk. Drop that conf (and the casper scripts) and
-    repack the last archive; earlier microcode/firmware archives are copied verbatim.
-    """
-    import gzip
-    raw = initrd.read_bytes()
-    # find the last newc archive (the zstd-compressed initramfs-tools payload)
-    # locate the zstd frame whose decompressed result ends with the TRAILER cpio archive
-    pos = -1
-    search = 0
-    while True:
-        j = raw.find(b"\x28\xb5\x2f\xfd", search)
-        if j < 0:
-            break
-        pos = j
-        search = j + 4
-    if pos < 0:
-        raise RuntimeError("no zstd-compressed archive found in initrd")
-    # walk back: the frame starts right after the previous cpio TRAILER
-    zframe = raw[pos:]
-    import tempfile
-    with tempfile.NamedTemporaryFile(dir=work, suffix=".zst", delete=False) as tf:
-        tf.write(zframe)
-        zpath = pathlib.Path(tf.name)
-    try:
-        cpio_bytes = subprocess.run(["zstd", "-d", "-c", str(zpath)], check=True,
-                                    capture_output=True).stdout
-    finally:
-        zpath.unlink(missing_ok=True)
-    if b"070701" != cpio_bytes[:6]:
-        raise RuntimeError("decompressed trailer archive is not cpio")
-    unpack = work / "initrd-dir"
-    if unpack.exists():
-        shutil.rmtree(unpack)
-    unpack.mkdir(parents=True)
-    subprocess.run(["cpio", "-idm", "--quiet"], cwd=unpack, input=cpio_bytes, check=True)
-    removed = []
-    if drop_casper:
-        for rel in ("conf/conf.d/default-boot-to-casper.conf",
-                    "conf/conf.d/casperize.conf",
-                    "scripts/casper", "scripts/casper-helpers", "scripts/casper-functions",
-                    "scripts/init-premount/casper", "scripts/casper-premount"):
-            target = unpack / rel
-            if target.is_dir():
-                shutil.rmtree(target)
-                removed.append(rel)
-            elif target.exists():
-                target.unlink()
-                removed.append(rel)
-    # rebuild newc cpio from the modified tree with the real cpio tool (keeps owners/modes)
-    find = subprocess.Popen(["find", ".", "-print0"], cwd=unpack, stdout=subprocess.PIPE)
-    cpio_proc = subprocess.run(["cpio", "--null", "-o", "-H", "newc", "--quiet"], cwd=unpack,
-                               stdin=find.stdout, capture_output=True, check=True)
-    find.wait()
-    new_cpio = cpio_proc.stdout
-    # uncompressed prefix ends right before the zstd frame that carried the trailer archive
-    # (the last zstd frame start is at raw[pos]; everything before it is firmware/microcode cpio)
-    head_end = pos
-    # rewind to the start of the zstd frame: `pos` is the *last* zstd magic, not necessarily frame start.
-    # Parse the uncompressed newc archives from the beginning to find where the first non-cpio byte is.
-    prev_end = 0
-    i = 0
-    while i + 110 <= len(raw):
-        if raw[i:i + 6] != b"070701":
-            break
-        size = int(raw[i + 54:i + 62], 16)
-        namesize = int(raw[i + 94:i + 102], 16)
-        name = raw[i + 110:i + 110 + namesize - 1]
-        nxt = i + ((110 + namesize + 3) & ~3) + ((size + 3) & ~3)
-        if name == b"TRAILER!!!":
-            j = nxt
-            while j < len(raw) and raw[j] == 0:
-                j += 1
-            if j < len(raw) and raw[j:j + 6] == b"070701":
-                i = j
+    # 7. autologin, per display manager that exists on the disk
+    def _set_kv(path: pathlib.Path, section: str, key: str, val: str) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        text = path.read_text() if path.exists() else ""
+        lines = text.splitlines()
+        out, insec, wrote, seen = [], False, False, False
+        for l in lines:
+            if l.startswith("[") and l.endswith("]"):
+                if insec and not wrote:
+                    out.append(f"{key}={val}")
+                    wrote = True
+                insec = (l == f"[{section}]")
+                seen = seen or insec
+                out.append(l)
                 continue
-            prev_end = j
-            break
-        i = nxt
-    import tempfile
-    with tempfile.NamedTemporaryFile(dir=work, suffix=".cpio", delete=False) as tf:
-        tf.write(new_cpio)
-        cpath = pathlib.Path(tf.name)
-    try:
-        comp = subprocess.run(["zstd", "-q", "-2", "-c", str(cpath)], check=True,
-                              capture_output=True).stdout
-    finally:
-        cpath.unlink(missing_ok=True)
-    out = work / "initrd.patched"
-    out.write_bytes(raw[:prev_end] + comp)
-    log(f"initrd patched: dropped {removed}, {len(raw)} -> {len(out.read_bytes())} bytes")
-    return out
+            if insec and l.split("=", 1)[0].strip() == key:
+                if not wrote:
+                    out.append(f"{key}={val}")
+                    wrote = True
+                continue
+            out.append(l)
+        if not wrote:
+            if not seen:
+                out.append(f"[{section}]")
+            out.append(f"{key}={val}")
+        path.write_text("\n".join(out) + "\n")
 
+    # session name for AccountsService / sddm
+    session = ""
+    for sdir in ("usr/share/wayland-sessions", "usr/share/xsessions"):
+        d = root / sdir
+        if d.exists():
+            names = sorted(p.name[:-len(".desktop")] for p in d.glob("*.desktop")
+                           if not p.name.startswith("gnome-initial-setup"))
+            if names:
+                if "ubuntu" in names:
+                    session = "ubuntu"
+                elif "plasma" in names:
+                    session = "plasma"
+                elif "gnome" in names:
+                    session = "gnome"
+                else:
+                    session = names[0]
+                if session:
+                    break
+
+    if (root / "etc/gdm3").exists():
+        gdm = root / "etc/gdm3/custom.conf"
+        _set_kv(gdm, "daemon", "AutomaticLoginEnable", "true")
+        _set_kv(gdm, "daemon", "AutomaticLogin", username)
+        # AccountsService selects the session for autologin
+        acct = root / "var/lib/AccountsService/users" / username
+        acct.parent.mkdir(parents=True, exist_ok=True)
+        acct.write_text(f"[User]\nSession={session or 'ubuntu'}\nXSession={session or 'ubuntu'}\n"
+                        f"SystemAccount=false\n")
+        # no GNOME first-login wizard
+        for want in (root / "etc/systemd/user").glob("*.wants/gnome-initial-setup-*.service"):
+            try:
+                want.unlink()
+            except Exception:
+                pass
+        for marker in (root / f"var/lib/gnome-initial-setup-done",
+                       home / ".config/gnome-initial-setup-done",
+                       home / ".gnome-initial-setup-done"):
+            marker.parent.mkdir(parents=True, exist_ok=True)
+            marker.write_text("yes\n")
+            try:
+                os.lchown(marker, uid, gid)
+            except Exception:
+                pass
+    if (root / "etc/sddm.conf.d").exists() or (root / "etc/sddm.conf").exists() \
+            or (root / "usr/lib/sddm").exists():
+        sess = "plasma" if session == "plasma" else session
+        conf = root / "etc/sddm.conf.d/50-easyvm.conf"
+        _set_kv(conf, "Autologin", "User", username)
+        if sess:
+            _set_kv(conf, "Autologin", "Session", sess)
+    # CachyOS uses plasmalogin (sddm fork) with /etc/plasmalogin.conf.d/autologin.conf
+    pl = root / "etc/plasmalogin.conf.d/autologin.conf"
+    if pl.exists() or (root / "usr/lib/systemd/system/plasmalogin.service").exists() \
+            or (root / "etc/plasmalogin.conf").exists():
+        _set_kv(pl, "Autologin", "User", username)
+        if session:
+            _set_kv(pl, "Autologin", "Session", f"{session}.desktop")
+    if (root / "etc/lightdm").exists():
+        _set_kv(root / "etc/lightdm/lightdm.conf", "Seat:*", "autologin-user", username)
+        _set_kv(root / "etc/lightdm/lightdm.conf", "Seat:*", "autologin-user-timeout", "0")
+    if (root / "etc/greetd").exists():
+        # COSMIC/greetd (Pop!_OS): start the user's session directly instead of the greeter.
+        # Pop!_OS boots the greeter through /etc/greetd/cosmic-greeter.toml (greetd --config),
+        # whose [default_session] is the greeter; adding [initial_session] makes greetd run the
+        # session as `username` without a prompt.
+        session_cmd = "cosmic-session"
+        for cfgname in ("config.toml", "cosmic-greeter.toml"):
+            cfg = root / "etc/greetd" / cfgname
+            if not cfg.exists():
+                continue
+            text = cfg.read_text()
+            if "initial_session" not in text:
+                cfg.write_text(text.rstrip("\n") +
+                               f'\n\n[initial_session]\ncommand = "{session_cmd}"\nuser = "{username}"\n')
+        # cosmic-session may need the user's groups (video/render/input) and a home; already set.
+        # On Pop!_OS, the COSMIC greeter also needs the `cosmic-greeter` user; leave it alone.
+
+    # 8. keep the session from locking/blanking on the smoke screenshot
+    if (root / "usr/share/glib-2.0/schemas").exists():
+        dd = root / "etc/dconf/db/local.d"
+        dd.mkdir(parents=True, exist_ok=True)
+        (dd / "00-easyvm").write_text(
+            "[org/gnome/desktop/session]\nidle-delay=uint32 0\n"
+            "[org/gnome/desktop/screensaver]\nlock-enabled=false\nidle-activation-enabled=false\n"
+            "[org/gnome/settings-daemon/plugins/power]\n"
+            "sleep-inactive-ac-type='nothing'\nsleep-inactive-battery-type='nothing'\n")
+        prof = root / "etc/dconf/profile/user"
+        prof.parent.mkdir(parents=True, exist_ok=True)
+        prof.write_text("user-db:user\nsystem-db:local\n")
+    if (root / "etc/xdg").exists():
+        (root / "etc/xdg/kscreenlockerrc").write_text(
+            "[Daemon]\nAutolock=false\nLockOnResume=false\n")
+        (root / "etc/xdg/powermanagementprofilesrc").write_text(
+            "[AC][DPMSControl]\nidleTime=0\n[AC][SuspendSession]\nidleTime=0\n")
 
 
 def _cpio_extract(cpio_bytes: bytes, dest: pathlib.Path) -> None:
@@ -297,6 +457,153 @@ def _last_magic(raw: bytes, magic: bytes) -> int:
         search = j + 1
 
 
+def _decompress_tail(tail: bytes) -> tuple[bytes, str]:
+    """Decompress a compressed cpio stream; returns (bytes, codec name)."""
+    if tail[:4] == b"\x28\xb5\x2f\xfd":
+        out = subprocess.run(["zstd", "-d", "-c"], input=tail, capture_output=True)
+        if out.returncode != 0:
+            raise RuntimeError(f"zstd -d failed: {out.stderr[:200]!r}")
+        return out.stdout, "zstd"
+    if tail[:6] == b"\xfd7zXZ\x00":
+        import lzma
+        return lzma.decompress(tail), "xz"
+    if tail[:3] == b"\x1f\x8b\x08":
+        import gzip
+        return gzip.decompress(tail), "gzip"
+    return tail, "none"
+
+
+def _compress_tail(data: bytes, codec: str) -> bytes:
+    if codec == "zstd":
+        return subprocess.run(["zstd", "-q", "-2", "-c"], input=data, capture_output=True,
+                              check=True).stdout
+    if codec == "gz" or codec == "gzip":
+        import gzip
+        return gzip.compress(data, compresslevel=6)
+    if codec == "xz":
+        import lzma
+        return lzma.compress(data, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC32, preset=6)
+    return data
+
+
+def _uncompressed_prefix_end(raw: bytes) -> int:
+    """Length of the leading chain of uncompressed newc cpio archives (microcode/firmware).
+
+    Returns the byte offset where the compressed initramfs payload starts (or 0 if the whole
+    initrd is a single compressed archive).
+    """
+    i = 0
+    last_end = 0
+    while i + 110 <= len(raw):
+        if raw[i:i + 6] != b"070701":
+            break
+        try:
+            size = int(raw[i + 54:i + 62], 16)
+            namesize = int(raw[i + 94:i + 102], 16)
+        except ValueError:
+            break
+        if namesize == 0 or namesize > 4096:
+            break
+        name = raw[i + 110:i + 110 + namesize - 1]
+        nxt = i + ((110 + namesize + 3) & ~3) + ((size + 3) & ~3)
+        if nxt > len(raw):
+            break
+        if name == b"TRAILER!!!":
+            j = nxt
+            while j < len(raw) and raw[j] == 0:
+                j += 1
+            last_end = j
+            if j < len(raw) and raw[j:j + 6] == b"070701":
+                i = j
+                continue
+            break
+        i = nxt
+    return last_end
+
+
+def _unpack_initrd_tail(raw: bytes, work: pathlib.Path, label: str) -> tuple[bytes, str, pathlib.Path, str]:
+    """Split an initrd into (prefix, codec, unpacked dir, tail bytes); shared by all patchers."""
+    prefix_end = _uncompressed_prefix_end(raw)
+    tail = raw[prefix_end:]
+    cpio_bytes, codec = _decompress_tail(tail)
+    if cpio_bytes[:6] != b"070701":
+        # the whole file may be a gzip-compressed cpio (mint: 82MB of which the first bytes are
+        # an uncompressed microcode archive then zstd; but some distros ship plain .lz initrd)
+        cpio_bytes, codec = _decompress_tail(raw)
+        if cpio_bytes[:6] != b"070701":
+            raise RuntimeError(f"{label}: initrd payload is not newc cpio (codec {codec})")
+        prefix_end = 0
+    unpack = work / f"initrd-dir-{label}"
+    _cpio_extract(cpio_bytes, unpack)
+    return raw[:prefix_end], codec, unpack, tail
+
+
+def _repack_initrd(prefix: bytes, codec: str, unpack: pathlib.Path, work: pathlib.Path,
+                   label: str) -> pathlib.Path:
+    new_cpio = _cpio_pack(unpack)
+    comp = _compress_tail(new_cpio, codec)
+    out = work / "initrd.patched"
+    out.write_bytes(prefix + comp)
+    return out
+
+
+def _set_kv_in(path: pathlib.Path, section: str, key: str, val: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = path.read_text().splitlines() if path.exists() else []
+    out, insec, wrote, seen = [], False, False, False
+    for l in lines:
+        if l.startswith("[") and l.endswith("]"):
+            if insec and not wrote:
+                out.append(f"{key}={val}")
+                wrote = True
+            insec = (l == f"[{section}]")
+            seen = seen or insec
+            out.append(l)
+            continue
+        if insec and l.split("=", 1)[0].strip() == key:
+            if not wrote:
+                out.append(f"{key}={val}")
+                wrote = True
+            continue
+        out.append(l)
+    if not wrote:
+        if not seen:
+            out.append(f"[{section}]")
+        out.append(f"{key}={val}")
+    path.write_text("\n".join(out) + "\n")
+
+
+def patch_initrd(initrd: pathlib.Path, work: pathlib.Path, *, drop_casper: bool = True) -> pathlib.Path:
+    """Rewrite an Ubuntu/casper-family initrd so it boots a plain root=UUID partition.
+
+    The initrd is a chain of newc cpio archives; the trailing compressed archive (zstd on Ubuntu,
+    gzip on Zorin, zstd on Kubuntu/Pop!_OS) carries initramfs-tools + /scripts/casper. Its
+    conf/conf.d/default-boot-to-casper.conf sets BOOT=casper, which makes init wait for a live
+    medium and drop to a shell / "Unable to find a medium containing a live file system" on a
+    normal disk. Drop the casper conf/scripts and repack the same archive with the same codec.
+    """
+    raw = initrd.read_bytes()
+    prefix, codec, unpack, _tail = _unpack_initrd_tail(raw, work, "casper")
+    removed = []
+    if drop_casper:
+        for rel in ("conf/conf.d/default-boot-to-casper.conf",
+                    "conf/conf.d/casperize.conf",
+                    "conf/conf.d/live-initrd.conf",
+                    "scripts/casper", "scripts/casper-helpers", "scripts/casper-functions",
+                    "scripts/init-premount/casper", "scripts/casper-premount",
+                    "scripts/casper-bottom"):
+            target = unpack / rel
+            if target.is_dir():
+                shutil.rmtree(target)
+                removed.append(rel)
+            elif target.exists():
+                target.unlink()
+                removed.append(rel)
+    out = _repack_initrd(prefix, codec, unpack, work, "casper")
+    log(f"initrd patched ({codec}): dropped {removed}, {len(raw)} -> {len(out.read_bytes())} bytes")
+    return out
+
+
 def patch_initrd_archiso(initrd: pathlib.Path, work: pathlib.Path) -> pathlib.Path:
     """Arch/archiso initrd: drop the archiso hooks so it mounts a plain root=UUID partition.
 
@@ -305,39 +612,30 @@ def patch_initrd_archiso(initrd: pathlib.Path, work: pathlib.Path) -> pathlib.Pa
     setting HOOKS=udev and no early/late hooks turns it into a normal root=UUID boot.
     """
     raw = initrd.read_bytes()
-    pos = _last_magic(raw, b"\xfd7zXZ\x00")
-    if pos < 0:
-        raise RuntimeError("initrd: no xz archive found")
-    import lzma
-    cpio_bytes = lzma.decompress(raw[pos:])
-    unpack = work / "initrd-dir-arch"
-    _cpio_extract(cpio_bytes, unpack)
+    prefix, codec, unpack, _tail = _unpack_initrd_tail(raw, work, "arch")
     conf = unpack / "config"
     text = conf.read_text()
-    out = []
+    out_lines = []
     for line in text.splitlines():
         if line.startswith("EARLYHOOKS="):
-            out.append("EARLYHOOKS=\"udev\"")
+            out_lines.append('EARLYHOOKS="udev"')
         elif line.startswith("HOOKS="):
-            out.append("HOOKS=\"udev\"")
+            out_lines.append('HOOKS="udev"')
         elif line.startswith("LATEHOOKS="):
-            out.append("LATEHOOKS=\"\"")
+            out_lines.append('LATEHOOKS=""')
         elif line.startswith("CLEANUPHOOKS="):
-            out.append("CLEANUPHOOKS=\"udev\"")
+            out_lines.append('CLEANUPHOOKS="udev"')
         else:
-            out.append(line)
-    conf.write_text("\n".join(out) + "\n")
-    new_cpio = _cpio_pack(unpack)
-    comp = lzma.compress(new_cpio, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC32, preset=6)
-    out_path = work / "initrd.patched"
-    out_path.write_bytes(raw[:pos] + comp)
-    log(f"arch initrd patched: hooks -> udev, {len(raw)} -> {len(out_path.read_bytes())} bytes")
-    return out_path
+            out_lines.append(line)
+    conf.write_text("\n".join(out_lines) + "\n")
+    out = _repack_initrd(prefix, codec, unpack, work, "arch")
+    log(f"arch initrd patched ({codec}): hooks -> udev, {len(raw)} -> {len(out.read_bytes())} bytes")
+    return out
 
 
 def build_grub_efi(work: pathlib.Path, root_uuid: str, *, cmdline_extra: str = "") -> pathlib.Path:
     cfg = work / "grub-standalone.cfg"
-    cmdline = ("root=UUID=%s rootfstype=ext4 ro console=tty0 console=ttyS0,115200 loglevel=7 %s"
+    cmdline = ("root=UUID=%s rootfstype=ext4 rw console=tty0 console=ttyS0,115200 loglevel=7 %s"
                % (root_uuid, cmdline_extra)).strip()
     cfg.write_text(f"""insmod part_gpt
 insmod ext2
@@ -431,7 +729,8 @@ def cleanup_rootdir(rootdir: pathlib.Path) -> None:
 def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kernel_member: str,
         initrd_member: str, disk_gb: int = DISK_GB, password: str = "admin1",
         hostname: str = "easyvm-linux", cmdline_extra: str = "",
-        patch_initrd_casper: bool = False, patch_initrd_arch: bool = False) -> pathlib.Path:
+        patch_initrd_casper: bool = False, patch_initrd_arch: bool = False,
+        username: str = "vmuser", rootfs_is_nix_store: bool = False) -> pathlib.Path:
     work.mkdir(parents=True, exist_ok=True)
     media = work / "media"
     log(f"extracting rootfs/kernel/initrd from {disk_iso.name}")
@@ -451,15 +750,109 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
     esp_mib = ESP_MIB
     disk_bytes = disk_gb * 1024 * 1024 * 1024
     p2_start_bytes = 1024 * 1024 + esp_mib * 1024 * 1024 + 1024 * 1024
-    if rootfs.read_bytes()[:4] == b"hsqs":
-        rootdir = work / "rootdir"
-        cleanup_rootdir(rootdir)
-        rootdir.mkdir(parents=True)
+    magic = rootfs.read_bytes()[:4]
+    rootdir = work / "rootdir"
+    cleanup_rootdir(rootdir)
+    rootdir.mkdir(parents=True)
+    if magic == b"hsqs":
         log(f"unsquashfs {rootfs.name} ({rootfs.stat().st_size} bytes) -> {rootdir}")
         shr("unsquashfs", "-no-xattrs", "-f", "-d", str(rootdir), str(rootfs),
             stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    elif magic == b"\xe2\xe1\xf5\xe0" or rootfs.read_bytes()[1024:1028] == b"\xe2\xe1\xf5\xe0":
+        # Fedora 45 Workstation ships an EROFS live root (older erofs-utils 1.9.1 cannot decode
+        # it; use the locally built 1.9.4 at /tmp/erofs-utils/fsck/fsck.erofs when present).
+        erofs_fsck = "/tmp/erofs-utils/fsck/fsck.erofs"
+        if not os.path.exists(erofs_fsck):
+            erofs_fsck = shutil.which("fsck.erofs") or "fsck.erofs"
+        log(f"fsck.erofs --extract {rootfs.name} ({rootfs.stat().st_size} bytes) -> {rootdir}")
+        # fsck.erofs locates the superblock at its standard 1024-byte offset on its own
+        shr(erofs_fsck, f"--extract={rootdir}", str(rootfs),
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if not (rootdir / "etc").exists():
+            raise RuntimeError("erofs extraction produced no /etc")
     else:
-        raise RuntimeError(f"{rootfs_member} is not squashfs (magic {rootfs.read_bytes()[:4]!r})")
+        raise RuntimeError(f"{rootfs_member} is not squashfs/erofs (magic {magic!r})")
+    if rootfs_is_nix_store:
+        # NixOS ISO's squashfs is only /nix; build a minimal root around it so the NixOS init
+        # (init=/nix/store/...-nixos-system-.../init) can boot with root=UUID.
+        nixdir = rootdir / "nix"
+        nixdir.mkdir(exist_ok=True)
+        for item in list(rootdir.iterdir()):
+            if item.name == "nix":
+                continue
+            item.rename(nixdir / item.name)
+        for d in ("etc", "var", "tmp", "run", "root", "home", "bin", "sbin", "usr", "lib", "lib64"):
+            (rootdir / d).mkdir(exist_ok=True)
+        for name in ("systemd", "bash", "sh", "env"):
+            (rootdir / "bin" / name).symlink_to(f"/nix/var/nix/profiles/system/sw/bin/{name}")
+        (rootdir / "sbin").rmdir()
+        (rootdir / "sbin").symlink_to("bin")
+        (rootdir / "lib").rmdir()
+        (rootdir / "lib").symlink_to("usr/lib")
+        (rootdir / "lib64").rmdir()
+        (rootdir / "lib64").symlink_to("usr/lib")
+        (rootdir / "etc/passwd").write_text("root:x:0:0:root:/root:/bin/bash\n")
+        (rootdir / "etc/group").write_text("root:x:0:\n")
+        (rootdir / "etc/shadow").write_text("root::20000:0:99999:7:::\n")
+        (rootdir / "etc/hostname").write_text(hostname + "\n")
+        (rootdir / "etc/fstab").write_text("")
+        (rootdir / "etc/nixos").mkdir(exist_ok=True)
+        # the NixOS init expects /etc/nixos and the system closure; keep the ISO's own configuration
+        cfg_src = rootdir / "nix/var/nix/profiles/system/etc/nixos/configuration.nix"
+        if cfg_src.exists():
+            shutil.copyfile(cfg_src, rootdir / "etc/nixos/configuration.nix")
+        # autologin: write the NixOS systemd override via /etc/systemd/system
+        sd = rootdir / "etc/systemd/system"
+        sd.mkdir(parents=True, exist_ok=True)
+        (sd / "getty.target.wants").mkdir(exist_ok=True)
+        (sd / "getty.target.wants/serial-getty@ttyS0.service").symlink_to(
+            "/nix/var/nix/profiles/system/lib/systemd/system/serial-getty@.service")
+        (sd / "default.target").symlink_to("/nix/var/nix/profiles/system/lib/systemd/system/graphical.target")
+        log("nixos: built root around /nix store")
+    else:
+        patch_root(rootdir, password=password, hostname=hostname, username=username)
+    # multi-layer live rootfs (e.g. Manjaro: rootfs + desktopfs + mhwdfs + livefs): overlay the
+    # remaining layers on top of the base rootdir, later layers override earlier files.
+    if not rootfs_is_nix_store and len(candidates) > 1:
+        for i, extra_member in enumerate(candidates[1:], start=1):
+            extra_file = media / f"rootfs-layer{i}.squashfs"
+            try:
+                extract_from_iso(disk_iso, extra_member, extra_file)
+            except Exception as e:  # noqa: BLE001
+                log(f"layer {extra_member} not present ({e}); skipping")
+                continue
+            layer_dir = work / f"rootdir-layer{i}"
+            if layer_dir.exists():
+                shutil.rmtree(layer_dir)
+            layer_dir.mkdir(parents=True)
+            log(f"overlay layer {extra_member} ({extra_file.stat().st_size} bytes)")
+            shr("unsquashfs", "-no-xattrs", "-f", "-d", str(layer_dir), str(extra_file),
+                stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+            # overlay: copy over the base, keeping symlinks/permissions; remove files the layer
+            # marks as whiteouts (.wh.)
+            for item in layer_dir.rglob("*"):
+                rel = item.relative_to(layer_dir)
+                dst = rootdir / rel
+                if item.name.startswith(".wh."):
+                    target = dst.parent / item.name[4:]
+                    if target.is_dir() and not target.is_symlink():
+                        shutil.rmtree(target, ignore_errors=True)
+                    else:
+                        target.unlink(missing_ok=True)
+                    continue
+                if item.is_dir() and not item.is_symlink():
+                    dst.mkdir(parents=True, exist_ok=True)
+                elif item.is_symlink():
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    if dst.exists() or dst.is_symlink():
+                        dst.unlink()
+                    os.symlink(os.readlink(item), dst)
+                else:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    if dst.exists() or dst.is_symlink():
+                        dst.unlink()
+                    shutil.copy2(item, dst)
+            shutil.rmtree(layer_dir, ignore_errors=True)
     # kernel + initrd go into the root partition /boot
     boot = rootdir / "boot"
     boot.mkdir(parents=True, exist_ok=True)
@@ -469,7 +862,6 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
     elif patch_initrd_arch:
         initrd = patch_initrd_archiso(initrd, work)
     shutil.copyfile(initrd, boot / "initrd")
-    patch_root(rootdir, password=password, hostname=hostname)
     root_uuid = str(uuid.uuid4())
     esp_mib = ESP_MIB
     disk_bytes = disk_gb * 1024 * 1024 * 1024
@@ -487,6 +879,12 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
     disk = work / "disk.raw"
     assemble_disk(work, esp, root_img, disk, disk_gb)
     cleanup_rootdir(rootdir)
+    # layout intermediates are large and reproducible; keep only the assembled disk
+    for name in ("root.img",):
+        try:
+            (work / name).unlink()
+        except OSError:
+            pass
     log(f"done: {disk} ({allocated_mib(disk)} MiB allocated)")
     return disk
 
@@ -502,6 +900,7 @@ def main() -> int:
     ap.add_argument("--disk-gb", type=int, default=DISK_GB)
     ap.add_argument("--password", default="admin1")
     ap.add_argument("--hostname", default="easyvm-linux")
+    ap.add_argument("--user", default="vmuser")
     ap.add_argument("--cmdline-extra", default="")
     ap.add_argument("--patch-initrd-casper", action="store_true",
                     help="drop the live-medium casper boot hook from the initrd")
@@ -511,7 +910,7 @@ def main() -> int:
     args = ap.parse_args()
     if args.distro:
         d = DISTROS[args.distro]
-        args.rootfs = args.rootfs or d["rootfs"][0]
+        args.rootfs = args.rootfs or d["rootfs"]
         args.kernel = args.kernel or d["kernel"]
         args.initrd = args.initrd or d["initrd"]
         if not args.cmdline_extra:
@@ -527,7 +926,8 @@ def main() -> int:
                disk_gb=args.disk_gb, password=args.password, hostname=args.hostname,
                cmdline_extra=args.cmdline_extra,
                patch_initrd_casper=args.patch_initrd_casper,
-               patch_initrd_arch=args.patch_initrd_arch)
+               patch_initrd_arch=args.patch_initrd_arch, username=args.user,
+               rootfs_is_nix_store=bool(args.distro and DISTROS[args.distro].get("rootfs_is_nix_store")))
     if args.publish:
         out = pathlib.Path(args.work) / "disk.raw.zst"
         publish_raw_zst(disk, out)
