@@ -59,7 +59,7 @@ Boot failures and the root cause / blocker for each disk are tracked in
   compressed clusters (`compression_type=0`), and ehyp's qcow2 reader (`disk.rs::read_cluster`) only
   decodes **zstd** compressed clusters; OVMF sees `BLK0` but no `FS0` and falls into the EFI shell.
   The older `android/blissos-vm` disk (no compressed clusters) passes.
-* `windows-11`, `windows-tiny11core` — flaky on first boot (stuck at the Tiano /
+* `windows-11`, `windows-tiny11core`, `otheros/hurd` — flaky on first boot (stuck at the Tiano /
   Windows Boot Manager frame or an AHCI IDENTIFY timeout); re-running the same smoke passes.
 * `windows-tiny11`, `windows-server2025`, macOS 15/26 and the long Linux install disks can take
   several minutes to reach their marker; the per-system `timeout_sec` in `system.toml` is set for the
