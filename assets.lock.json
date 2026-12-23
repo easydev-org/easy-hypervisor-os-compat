@@ -91,51 +91,51 @@
   "title": "image.iso.tar"
  },
  "linux-anduinos": {
-  "digest": "sha256:6114953053cd335ae4c07ca6e339681ed3bbc3302d9ce5081605ee2d9519475a",
-  "size": 2860897054,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-anduinos",
+  "digest": "sha256:99b5c59dea6c85026df41090fd8a855bc8ea49bc352b1f341df37b4eb86ad942",
+  "size": 2499465821,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-anduinos",
   "tag": "linux-anduinos",
   "title": "linux-anduinos.raw.zst"
  },
  "linux-cachyos": {
-  "digest": "sha256:c395bb99295449a4ec5baf6e3d1f39bc7893e2c46462898a20fba66f561179bc",
-  "size": 7104817782,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-cachyos",
+  "digest": "sha256:dfc0a320de222a34a2db74e64c4ce49e52f0dc691652ac5aa665e8fd17afbceb",
+  "size": 3458059391,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-cachyos",
   "tag": "linux-cachyos",
   "title": "linux-cachyos.raw.zst"
  },
  "linux-endeavour": {
-  "digest": "sha256:a9b9868c81be4fdcabf5aa2992462fa9c4c7a4f861a850f1762f028df62c902f",
-  "size": 3991103610,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-endeavour",
+  "digest": "sha256:adbc667de15d935aeb1fe28ce2c288ab573f6d35389d4dbe970a9298304cd676",
+  "size": 4082037621,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-endeavour",
   "tag": "linux-endeavour",
   "title": "linux-endeavour.raw.zst"
  },
  "linux-fedora-workstation": {
-  "digest": "sha256:42522f67c5f1765d23d6bc3c966159b389d13b719066524913909c7f447a9b68",
-  "size": 4096786432,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-fedora-workstation",
+  "digest": "sha256:1e7e822108a4a68cd8b889bac5b636eb9d2f52b34ded92a3a2efaa7068f4a25d",
+  "size": 3321286315,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-fedora-workstation",
   "tag": "linux-fedora-workstation",
-  "title": "linux-fedora-workstation.qcow2"
+  "title": "linux-fedora-workstation.raw.zst"
  },
  "linux-kubuntu": {
-  "digest": "sha256:90d64563cecb0e1e5f63d6877585b707877edf3e2a6d3feff73d714497e843ec",
-  "size": 5039925785,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-kubuntu",
+  "digest": "sha256:431b56de95836269aed77dbee1ea6e7eab23022402b6a6b12ce05109d96b5d08",
+  "size": 4653010103,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-kubuntu",
   "tag": "linux-kubuntu",
   "title": "linux-kubuntu.raw.zst"
  },
  "linux-manjaro": {
-  "digest": "sha256:b6df7584cda12334e1e9e1bd78883ed2fd649fda0913eab7c92c4fed67e9bf93",
-  "size": 3959923115,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-manjaro",
+  "digest": "sha256:9023504deac171a6540bb8389881e7e16c598dc947a95565e6cdb787ab026150",
+  "size": 5601113089,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-manjaro",
   "tag": "linux-manjaro",
   "title": "linux-manjaro.raw.zst"
  },
  "linux-mint": {
-  "digest": "sha256:ca1093f8557812c92d3477075ef78122950eeac4b15cbbdf274c98bc0de96491",
-  "size": 3703268274,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-mint",
+  "digest": "sha256:bfa073be5e6a32c0333ef506ab1e766d2ae0b54993957a81848e46da13a8ee4a",
+  "size": 2947841771,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-mint",
   "tag": "linux-mint",
   "title": "linux-mint.raw.zst"
  },
@@ -161,30 +161,30 @@
   "title": "linux-opensuse-leap-16.1.qcow2"
  },
  "linux-pearos": {
-  "digest": "sha256:6330d32cc5ca1facb6bae6afad0457213ddb70e53865d951e4f8f52eb542f9fc",
-  "size": 4039926399,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-pearos",
+  "digest": "sha256:0a71da5282a8d246fd01a6b375b18cbd29ba48ddf5d7331968ffa1a933d59816",
+  "size": 3828185171,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-pearos",
   "tag": "linux-pearos",
   "title": "linux-pearos.raw.zst"
  },
  "linux-popos": {
-  "digest": "sha256:b312e3647d4146d5adf8bd3cecc07398c23794a74718e1531153a6644731a3a3",
-  "size": 7680823154,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-popos",
+  "digest": "sha256:311a6140fb8a5d1ec25874fd8f45fcfa1abca0bc30a601b607e0eef9af918ada",
+  "size": 3762196278,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-popos",
   "tag": "linux-popos",
   "title": "linux-popos.raw.zst"
  },
  "linux-ubuntu": {
-  "digest": "sha256:132d5356f31552853a13b1ebf6c64c327838260a4b6da0777aa96c59e419f256",
-  "size": 5135689272,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-ubuntu",
+  "digest": "sha256:a7515fb862d3e4ff6bf4dbcb6a3e0524931dee4640dd570c0f267c37588b4710",
+  "size": 3650927370,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-ubuntu",
   "tag": "linux-ubuntu",
   "title": "linux-ubuntu.raw.zst"
  },
  "linux-zorin": {
-  "digest": "sha256:1a962d6d0bafc1e0416bf859078c2e984c12f81cf1fa0b438fc213342da5fab4",
-  "size": 4703115098,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-zorin",
+  "digest": "sha256:2da3d1a91634531ae43568065ace469c4c72ca7d4f7631550351e294051d66cb",
+  "size": 3047768996,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-zorin",
   "tag": "linux-zorin",
   "title": "linux-zorin.raw.zst"
  },
