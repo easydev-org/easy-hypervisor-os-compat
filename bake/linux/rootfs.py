@@ -129,8 +129,13 @@ DISTROS = {
         "kernel": "/boot/nix/store/cya1yc9cwx80ll11scyrilg8ng9n2zab-linux-7.3.7/bzImage",
         "initrd": "/boot/nix/store/nflyz0jkjhnmyjb920mcgdcly02ybcnk-initrd-linux-7.3.7/initrd",
         "patch_initrd_casper": False,
-        # the squashfs is only /nix; the real init is the nixos-system generation inside it
-        "cmdline_extra": "init=/nix/store/6yvk0j04fcym490w9q9wxf11wqsnd441-nixos-system-nixos-26.11.743.3fa8acbc070d/init",
+        # the ISO initrd only mounts the live ISO (no ext4/virtio modules, no root=UUID).
+        # Replace it with a tiny busybox initramfs that insmods virtio_blk+ext4 and
+        # switch_roots to the NixOS Stage-2 prepare-root script.
+        "patch_initrd_nixos": True,
+        "nixos_init": "/nix/store/6yvk0j04fcym490w9q9wxf11wqsnd441-nixos-system-nixos-26.11.743.3fa8acbc070d/prepare-root",
+        "nixos_modules": "s7cygbrg6gq7h671s49cmh6abdyfndca-linux-7.3.7-modules/lib/modules/7.3.7",
+        "cmdline_extra": "",
     },
 }
 
@@ -694,6 +699,99 @@ def patch_initrd_archiso(initrd: pathlib.Path, work: pathlib.Path) -> pathlib.Pa
     return out
 
 
+def patch_initrd_nixos(initrd: pathlib.Path, work: pathlib.Path, rootdir: pathlib.Path,
+                        root_uuid: str, init_path: str, modules_rel: str) -> pathlib.Path:
+    """Build a minimal busybox initramfs for a NixOS root=UUID disk.
+
+    The stock NixOS ISO initrd is live-medium only: its module tree has no ext4/virtio_blk
+    and it never switch_roots onto a normal partition. We build a tiny gzip cpio with a
+    static busybox, the handful of kernel modules needed for virtio-blk + ext4 (taken from
+    the kernel module tree already extracted into the rootfs), and an init script that
+    mounts the ext4 root and hands over to the NixOS Stage-2 prepare-root script.
+    """
+    busybox = pathlib.Path("/bin/busybox")
+    if not busybox.exists():
+        busybox = pathlib.Path(shutil.which("busybox") or "/bin/busybox")
+    if not busybox.exists():
+        raise RuntimeError("patch_initrd_nixos: static busybox not found (install busybox-static)")
+    # the ISO's /nix-store.squashfs is unpacked without a leading nix/store, then moved under /nix
+    mods_dir = None
+    for cand in (rootdir / "nix/store" / modules_rel / "kernel",
+                 rootdir / "nix" / modules_rel / "kernel"):
+        if cand.exists():
+            mods_dir = cand
+            break
+    if mods_dir is None:
+        raise RuntimeError(f"patch_initrd_nixos: module tree {modules_rel} not found under {rootdir}/nix")
+    order = ["lib/crc/crc16", "fs/mbcache", "fs/jbd2/jbd2", "fs/ext4/ext4",
+             "drivers/virtio/virtio_ring", "drivers/virtio/virtio",
+             "drivers/virtio/virtio_pci_modern_dev", "drivers/virtio/virtio_pci_legacy_dev",
+             "drivers/virtio/virtio_pci", "drivers/block/virtio_blk"]
+    stage = work / "nix-initrd"
+    if stage.exists():
+        shutil.rmtree(stage)
+    (stage / "bin").mkdir(parents=True)
+    (stage / "mods").mkdir()
+    (stage / "proc").mkdir(); (stage / "sys").mkdir(); (stage / "dev").mkdir()
+    (stage / "sysroot").mkdir()
+    shutil.copy2(busybox, stage / "bin/busybox")
+    (stage / "bin/busybox").chmod(0o755)
+    for name in ("sh", "mount", "umount", "insmod", "sleep", "blkid", "switch_root",
+                 "mkdir", "cat", "echo", "ls", "dmesg"):
+        os.symlink("busybox", stage / "bin" / name)
+    loaded = []
+    for rel in order:
+        found = None
+        for ext in (".ko.xz", ".ko.zst", ".ko"):
+            cand = mods_dir / (rel + ext)
+            if cand.exists():
+                found = cand
+                break
+        if found is None:
+            continue
+        flat = pathlib.Path(rel).name + ".ko"
+        if found.suffix == ".xz":
+            with open(stage / "mods" / flat, "wb") as out:
+                subprocess.run(["xz", "-dc", str(found)], stdout=out, check=True)
+        elif found.suffix == ".zst":
+            with open(stage / "mods" / flat, "wb") as out:
+                subprocess.run(["zstd", "-dc", str(found)], stdout=out, check=True)
+        else:
+            shutil.copy2(found, stage / "mods" / flat)
+        loaded.append(flat[:-3])
+    init_script = f"""#!/bin/busybox sh
+/bin/busybox --install -s /bin
+mount -t proc none /proc
+mount -t sysfs none /sys
+mount -t devtmpfs none /dev 2>/dev/null
+for m in {' '.join(loaded)}; do insmod /mods/$m.ko 2>/dev/null; done
+sleep 2
+rootdev=$(blkid -U "{root_uuid}" 2>/dev/null | head -n 1)
+[ -z "$rootdev" ] && rootdev=/dev/vda2
+echo "nix-initrd: mounting $rootdev on /sysroot"
+mount -t ext4 -o rw "$rootdev" /sysroot || exec sh
+if [ ! -x "/sysroot{init_path}" ]; then
+  echo "nix-initrd: {init_path} missing"
+  exec sh
+fi
+mkdir -p /sysroot/proc /sysroot/sys /sysroot/dev /sysroot/run /sysroot/tmp /sysroot/etc/nixos
+mount --move /proc /sysroot/proc
+mount --move /sys /sysroot/sys
+mount --move /dev /sysroot/dev
+exec switch_root /sysroot "{init_path}"
+"""
+    (stage / "init").write_text(init_script)
+    (stage / "init").chmod(0o755)
+    cpio = _cpio_pack(stage)
+    out = work / "initrd.patched"
+    out.write_bytes(subprocess.run(["gzip", "-c", "-9"], input=cpio,
+                                   capture_output=True, check=True).stdout)
+    shutil.rmtree(stage, ignore_errors=True)
+    log(f"nixos initrd built: busybox + {len(loaded)} modules ({', '.join(loaded)}), "
+        f"{len(out.read_bytes())} bytes")
+    return out
+
+
 def patch_initrd_drop(initrd: pathlib.Path, work: pathlib.Path, drop: list[str]) -> pathlib.Path:
     """Remove listed files/dirs from the initrd archive (same codec on repack)."""
     raw = initrd.read_bytes()
@@ -811,7 +909,9 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         patch_initrd_casper: bool = False, patch_initrd_arch: bool = False,
         username: str = "vmuser", rootfs_is_nix_store: bool = False,
         initrd_drop: list[str] | None = None,
-        rootfs_ext4_inner: str | None = None) -> pathlib.Path:
+        rootfs_ext4_inner: str | None = None,
+        patch_initrd_nixos_mode: bool = False, nixos_init: str = "",
+        nixos_modules: str = "") -> pathlib.Path:
     work.mkdir(parents=True, exist_ok=True)
     media = work / "media"
     log(f"extracting rootfs/kernel/initrd from {disk_iso.name}")
@@ -875,7 +975,7 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         if r.returncode == 2:
             tail = (r.stdout or b"")[-600:].decode("utf-8", "replace")
             log(f"unsquashfs rc=2 (non-fatal): {tail.strip().splitlines()[-1] if tail.strip() else ''}")
-        if r.returncode not in (0, 2) or not (rootdir / "etc").exists():
+        if r.returncode not in (0, 2) or (not (rootdir / "etc").exists() and not rootfs_is_nix_store):
             tail = (r.stdout or b"")[-1500:].decode("utf-8", "replace")
             log(f"unsquashfs failed rc={r.returncode}:\n{tail}")
             raise RuntimeError(f"unsquashfs failed rc={r.returncode}")
@@ -896,12 +996,16 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
     if rootfs_is_nix_store:
         # NixOS ISO's squashfs is only /nix; build a minimal root around it so the NixOS init
         # (init=/nix/store/...-nixos-system-.../init) can boot with root=UUID.
+        # the ISO's /nix-store.squashfs is a flat unpack of /nix/store entries; place them at
+        # /nix/store/<name> so all /nix/store/... references in the system closure resolve.
         nixdir = rootdir / "nix"
         nixdir.mkdir(exist_ok=True)
+        store = nixdir / "store"
+        store.mkdir(parents=True)
         for item in list(rootdir.iterdir()):
             if item.name == "nix":
                 continue
-            item.rename(nixdir / item.name)
+            item.rename(store / item.name)
         for d in ("etc", "var", "tmp", "run", "root", "home", "bin", "sbin", "usr", "lib", "lib64"):
             (rootdir / d).mkdir(exist_ok=True)
         for name in ("systemd", "bash", "sh", "env"):
@@ -922,13 +1026,39 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         cfg_src = rootdir / "nix/var/nix/profiles/system/etc/nixos/configuration.nix"
         if cfg_src.exists():
             shutil.copyfile(cfg_src, rootdir / "etc/nixos/configuration.nix")
-        # autologin: write the NixOS systemd override via /etc/systemd/system
-        sd = rootdir / "etc/systemd/system"
-        sd.mkdir(parents=True, exist_ok=True)
-        (sd / "getty.target.wants").mkdir(exist_ok=True)
-        (sd / "getty.target.wants/serial-getty@ttyS0.service").symlink_to(
-            "/nix/var/nix/profiles/system/lib/systemd/system/serial-getty@.service")
-        (sd / "default.target").symlink_to("/nix/var/nix/profiles/system/lib/systemd/system/graphical.target")
+        # Do NOT create a real /etc/systemd/system directory: NixOS's setup-etc.pl must be
+        # able to symlink /etc/systemd/system -> /nix/store/...-system-units (the ISO config
+        # already has gdm AutomaticLogin=nixos enabled).
+        # Strip the live-ISO fstab entries (iso9660 /iso + /nix/.ro-store + overlay /nix/store):
+        # on a normal ext4 root they make systemd wait 90s for a missing by-label device.
+        # setup-etc.pl (during Stage-2 activation) links /etc/fstab from a store path like
+        # /nix/store/<hash>-etc-fstab, so rewrite every fstab candidate in the store.
+        fstab_targets = list((rootdir / "nix/store").glob("*-etc-fstab"))
+        fstab_targets += list((rootdir / "nix/store").glob("*-fstab"))
+        if (rootdir / "etc/fstab").exists():
+            fstab_targets.append(rootdir / "etc/fstab")
+        for target in fstab_targets:
+            if target.is_symlink() or not target.is_file():
+                continue
+            lines = target.read_text().splitlines()
+            keep = [l for l in lines
+                    if l.strip() and not l.strip().startswith("#")
+                    and "/iso" not in l and "nix/.ro-store" not in l
+                    and "nix/.rw-store" not in l and " /nix/store " not in l]
+            if any("/iso" in l or "nix/.ro-store" in l or " /nix/store " in l for l in lines):
+                target.write_text("# reconfigured by easy-hypervisor-os-compat\n" +
+                                  "".join(l + "\n" for l in keep))
+                log(f"nixos: stripped live-ISO fstab entries from {target.relative_to(rootdir)}")
+        # similar: drop generated mount units for the live ISO / overlay if present in system-units
+        for su in (rootdir / "nix/store").glob("*-system-units"):
+            if not su.is_dir():
+                continue
+            for p in su.glob("*"):
+                if any(k in p.name for k in ("iso.mount", "nix-.ro-store", "nix-store.mount")):
+                    try:
+                        p.unlink()
+                    except OSError:
+                        pass
         log("nixos: built root around /nix store")
     else:
         patch_root(rootdir, password=password, hostname=hostname, username=username)
@@ -974,6 +1104,7 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
                         dst.unlink()
                     shutil.copy2(item, dst)
             shutil.rmtree(layer_dir, ignore_errors=True)
+    root_uuid = str(uuid.uuid4())
     # kernel + initrd go into the root partition /boot
     boot = rootdir / "boot"
     boot.mkdir(parents=True, exist_ok=True)
@@ -982,10 +1113,12 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         initrd = patch_initrd(initrd, work)
     elif patch_initrd_arch:
         initrd = patch_initrd_archiso(initrd, work)
+    if patch_initrd_nixos_mode:
+        initrd = patch_initrd_nixos(initrd, work, rootdir, root_uuid,
+                                    nixos_init, nixos_modules)
     if initrd_drop:
         initrd = patch_initrd_drop(initrd, work, initrd_drop)
     shutil.copyfile(initrd, boot / "initrd")
-    root_uuid = str(uuid.uuid4())
     esp_mib = ESP_MIB
     disk_bytes = disk_gb * 1024 * 1024 * 1024
     # GPT: 1 MiB before p1, 1 MiB after p1, 1 MiB backup GPT at end
@@ -1031,6 +1164,9 @@ def main() -> int:
                     help="drop the archiso live-medium hooks from the initrd")
     ap.add_argument("--publish", action="store_true")
     args = ap.parse_args()
+    patch_initrd_nixos = False
+    nixos_init = ""
+    nixos_modules = ""
     if args.distro:
         d = DISTROS[args.distro]
         args.rootfs = args.rootfs or d["rootfs"]
@@ -1042,6 +1178,9 @@ def main() -> int:
             args.patch_initrd_casper = True
         if d.get("patch_initrd_arch"):
             args.patch_initrd_arch = True
+        nixos_init = d.get("nixos_init", "")
+        nixos_modules = d.get("nixos_modules", "")
+        patch_initrd_nixos = bool(d.get("patch_initrd_nixos"))
     if not (args.rootfs and args.kernel and args.initrd):
         ap.error("give --distro or all of --rootfs/--kernel/--initrd")
     disk = run(pathlib.Path(args.iso), pathlib.Path(args.work),
@@ -1052,7 +1191,9 @@ def main() -> int:
                patch_initrd_arch=args.patch_initrd_arch, username=args.user,
                rootfs_is_nix_store=bool(args.distro and DISTROS[args.distro].get("rootfs_is_nix_store")),
                initrd_drop=(DISTROS[args.distro].get("initrd_drop") if args.distro else None),
-               rootfs_ext4_inner=(DISTROS[args.distro].get("rootfs_ext4_inner") if args.distro else None))
+               rootfs_ext4_inner=(DISTROS[args.distro].get("rootfs_ext4_inner") if args.distro else None),
+               patch_initrd_nixos_mode=patch_initrd_nixos, nixos_init=nixos_init,
+               nixos_modules=nixos_modules)
     if args.publish:
         out = pathlib.Path(args.work) / "disk.raw.zst"
         publish_raw_zst(disk, out)

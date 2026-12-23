@@ -147,9 +147,9 @@
   "title": "linux-mx.raw.zst"
  },
  "linux-nixos": {
-  "digest": "sha256:9857c45352672b57d36f73995d41a83bfa57c63888899822916298585fe92ae3",
-  "size": 3011129603,
-  "source": "ghcr.io/easydev-org/easyvm-linux:linux-nixos",
+  "digest": "sha256:4ba9553832d9dd1b344530485648a843b6370f89673c7f5780a611ff95676abe",
+  "size": 4249712434,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-nixos",
   "tag": "linux-nixos",
   "title": "linux-nixos.raw.zst"
  },
