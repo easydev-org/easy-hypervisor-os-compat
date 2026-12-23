@@ -6,13 +6,6 @@
   "tag": "android-blissos-install",
   "title": "android-blissos-install.qcow2"
  },
- "android-blissos-vm": {
-  "digest": "sha256:1e476461b1b354a3be79df160fd17b76a199aa51385d105f65cfad9568f35de5",
-  "size": 1996105468,
-  "source": "ghcr.io/easydev-org/easyvm-android:android-blissos-vm",
-  "tag": "android-blissos-vm",
-  "title": "android-blissos-vm.qcow2.zst"
- },
  "bsd-freebsd-install": {
   "digest": "sha256:4a5a9173b36d54ce8029dee64c175bc2c5713007096790604f03d40f54a1c430",
   "size": 2463432704,

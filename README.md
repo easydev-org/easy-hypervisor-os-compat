@@ -26,7 +26,7 @@ systems/bsd/<distro>/system.toml        5 BSD
 systems/illumos/<distro>/system.toml    4 illumos
 systems/windows/<flavour>/system.toml   6 Windows
 systems/macos/<release>/system.toml     3 macOS (14 + 15/26 upgraded from 14)
-systems/android/<flavour>/system.toml   2 Android-x86 disks
+systems/android/<flavour>/system.toml   2 Android disks (BlissOS x86_64 + Waydroid LineageOS)
 systems/otheros/<name>/system.toml      9 other OS
 ```
 
@@ -55,10 +55,11 @@ artifact, so there is no external token requirement.
 Boot failures and the root cause / blocker for each disk are tracked in
 [issue #1 "Published-disk smoke failures under ehyp"](https://github.com/easydev-org/easy-hypervisor-os-compat/issues/1):
 
-* `android/blissos` (`android-blissos-install`) — open: the qcow2 image has 57k **deflate/zlib**
-  compressed clusters (`compression_type=0`), and ehyp's qcow2 reader (`disk.rs::read_cluster`) only
-  decodes **zstd** compressed clusters; OVMF sees `BLK0` but no `FS0` and falls into the EFI shell.
-  The older `android/blissos-vm` disk (no compressed clusters) passes.
+* `android/blissos` (`android-blissos-install`) — was failing because the qcow2 image has 57k
+  **deflate/zlib** compressed clusters (`compression_type=0`) and ehyp's qcow2 reader only decoded
+  zstd; fixed in easy-hypervisor `fea68c8` (deflate clusters now decode). The duplicate
+  `android/blissos-vm` manifest (the same install disk re-published after the vm-configure stage,
+  with an injected agent hook) was removed: the official install output is the canonical disk.
 * `windows-11`, `windows-tiny11core`, `otheros/hurd` — flaky on first boot (stuck at the Tiano /
   Windows Boot Manager frame or an AHCI IDENTIFY timeout); re-running the same smoke passes.
 * `windows-tiny11`, `windows-server2025`, macOS 15/26 and the long Linux install disks can take
