@@ -113,7 +113,7 @@ class Ehyp:
             argv += ["--agent-listen", self.agent_listen]
         self._logf = open(self.log, "wb")
         env = dict(os.environ)
-        env.setdefault("RUST_LOG", "info")
+        env.setdefault("RUST_LOG", os.environ.get("EHYP_RUST_LOG", "warn"))
         self._proc = subprocess.Popen(argv, stdout=self._logf, stderr=subprocess.STDOUT,
                                       stdin=subprocess.DEVNULL, start_new_session=True, env=env)
         self._started_at = time.time()

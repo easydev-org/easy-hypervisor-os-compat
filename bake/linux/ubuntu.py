@@ -1,34 +1,108 @@
 #!/usr/bin/env python3
-"""ubuntu — install Ubuntu Desktop 26.04 through subiquity, driven by ehyp mouse/keyboard.
+"""ubuntu — unattended install of Ubuntu 26.04 (Desktop) via subiquity autoinstall.
 
-Every page is recognised by OCR text (resolution independent), every click is a coordinate measured
-at 1920x1080 and scaled to the guest's live framebuffer.
+No GUI clicking, no OCR, no manual disk edits:
+  * take the official Ubuntu Server ISO and remaster it with xorriso (`-boot_image any replay`
+    keeps the El Torito UEFI entry intact) adding:
+      /boot/grub/grub.cfg   -> `autoinstall ds=nocloud;s=/cdrom/ console=ttyS0`
+      /autoinstall.yaml     -> the cloud-config (mirror, direct disk layout, ubuntu-desktop, ssh,
+                               shutdown: poweroff)
+      /user-data, /meta-data
+  * boot it on ehyp (q35/OVMF/stdvga, virtio-blk disk, virtio-net on a real TAP provided by
+    scripts/net_up.sh: bridge + dnsmasq DHCP/DNS + iptables MASQUERADE) so subiquity can reach the
+    package mirror;
+  * watch the serial console until the install completes and the guest powers off.
 
-    python3 -m bake.linux.ubuntu --iso /work/iso/ubuntu.iso --work /work/bake/ubuntu
+    python3 -m bake.linux.ubuntu --iso /work/iso/ubuntu-server.iso --work /work/bake/ubuntu
 """
 from __future__ import annotations
 
 import argparse
-import re
 import os
 import pathlib
+import re
+import subprocess
 import sys
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from bake.common import (allocated_mib, click_d, log, make_disk, publish_raw_zst, type_d,
-                         wait_page)
+from bake.common import allocated_mib, log, make_disk, publish_raw_zst
 from scripts.ehypctl import Ehyp, EhypError, StepTimeout
 
-NEXT = (1355, 848)
-SKIP = (1357, 854)
-ERASE_DISK = (935, 522)
 DISK_GB = 128
 
+AUTOINSTALL = """#cloud-config
+autoinstall:
+  version: 1
+  interactive-sections: []
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  identity:
+    hostname: {hostname}
+    username: {username}
+    password: "{password}"
+  ssh:
+    install-server: true
+    allow-pw: true
+  storage:
+    layout:
+      name: direct
+      match:
+        path: /dev/vda
+  shutdown: poweroff
+  updates: security
+  mirror: http://mirrors.aliyun.com/ubuntu
+  packages:
+    - ubuntu-desktop
+    - openssh-server
+  apt:
+    # ubuntu-desktop only *recommends* firefox/thunderbird, which in 26.04 are snap-transition
+    # stub debs whose preinst calls snapd inside the installer chroot and times out (dpkg rc=100).
+    # Dropping recommends keeps the metapackage's real Depends (GNOME shell, gdm3, nautilus, ...).
+    conf: |
+      APT::Install-Recommends "false";
+  late-commands:
+    - curtin in-target -- systemctl enable ssh
+    - curtin in-target -- systemctl set-default graphical.target
+"""
 
-def machine_toml(work: pathlib.Path, disk: pathlib.Path, iso: pathlib.Path) -> str:
+GRUB_CFG = """set timeout=5
+set default=0
+menuentry "Autoinstall Ubuntu" {
+    set gfxpayload=keep
+    linux /casper/vmlinuz autoinstall ds=nocloud\\;s=/cdrom/ --- quiet console=ttyS0
+    initrd /casper/initrd
+}
+"""
+
+
+def remaster_autoinstall(src: pathlib.Path, out: pathlib.Path, *, hostname: str = "easyvm-ubuntu",
+                         username: str = "vmuser", password: str = "admin1") -> pathlib.Path:
+    """Copy the ISO with GRUB + autoinstall files swapped in (xorriso, no mount / no root)."""
+    work = out.parent / "remaster"
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "grub.cfg").write_text(GRUB_CFG)
+    (work / "autoinstall.yaml").write_text(AUTOINSTALL.format(
+        hostname=hostname, username=username, password=password))
+    (work / "meta-data").write_text(f"instance-id: {hostname}\nlocal-hostname: {hostname}\n")
+    if out.exists():
+        out.unlink()
+    subprocess.run([
+        "xorriso", "-indev", str(src), "-outdev", str(out),
+        "-boot_image", "any", "replay",
+        "-map", str(work / "grub.cfg"), "/boot/grub/grub.cfg",
+        "-map", str(work / "autoinstall.yaml"), "/autoinstall.yaml",
+        "-map", str(work / "autoinstall.yaml"), "/user-data",
+        "-map", str(work / "meta-data"), "/meta-data",
+    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return out
+
+
+def machine_toml(work: pathlib.Path, disk: pathlib.Path, iso: pathlib.Path,
+                 net_id: str = "0") -> str:
     return f'''machine = "q35"
 firmware = "ovmf"
 memory_mib = 4096
@@ -36,6 +110,7 @@ vcpus = 4
 cpu = "skylake-client-v4"
 work_dir = "{work}/wd"
 serial_log = "{work}/serial.log"
+serial_in = "{work}/serial.in"
 cdroms = ["{iso}"]
 [[disks]]
 path = "{disk}"
@@ -48,7 +123,9 @@ width = 1920
 height = 1080
 [network]
 device = "virtio-net"
-mac = "52:54:00:56:4d:01"
+tap = "ee{net_id}tap"
+up = true
+mac = ""
 [input]
 xhci = true
 [irq]
@@ -57,113 +134,91 @@ allow_intx_fallback = true
 '''
 
 
-PAGES = [
-    ("language", [r"choose your language|welcome"]),
-    ("accessibility", [r"accessibility"]),
-    ("keyboard", [r"keyboard layout|keyboard"]),
-    ("internet", [r"internet connection|network"]),
-    ("welcome", [r"try or install ubuntu|install ubuntu"]),
-    ("type", [r"installation type|interactive installation"]),
-    ("apps", [r"applications|third-party"]),
-    ("software", [r"software|additional"]),
-    ("disk", [r"disk setup|erase disk|how do you want to install"]),
-    ("account", [r"create your account|your name"]),
-]
+def strip_ansi(text: str) -> str:
+    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", text)
 
 
-def run(iso: pathlib.Path, work: pathlib.Path, *, disk_gb: int = DISK_GB, user: str = "vmuser",
+def serial_text(serial: pathlib.Path) -> str:
+    if not serial.exists():
+        return ""
+    raw = serial.read_bytes().replace(b"\x00", b"").replace(b"\r", b"\n")
+    return strip_ansi(raw.decode("utf-8", "replace"))
+
+
+def serial_send(work: pathlib.Path, text: str) -> None:
+    """Write raw bytes into the guest COM1 RX queue via the serial_in file (ehyp tails it)."""
+    with open(work / "serial.in", "ab", buffering=0) as f:
+        f.write(text.encode())
+
+
+def run(iso: pathlib.Path, work: pathlib.Path, *, disk_gb: int = DISK_GB,
+        hostname: str = "easyvm-ubuntu", username: str = "vmuser",
         password: str = "admin1") -> pathlib.Path:
     work.mkdir(parents=True, exist_ok=True)
     disk = work / "disk.raw"
     make_disk(disk, disk_gb)
+    auto_iso = work / "ubuntu-auto.iso"
+    log(f"remastering {iso.name} -> {auto_iso.name}")
+    remaster_autoinstall(iso, auto_iso, hostname=hostname, username=username, password=password)
+    serial = work / "serial.log"
+    for f in (serial, work / "serial.in"):
+        if f.exists():
+            f.unlink()
+    net_id = os.environ.get("BAKE_NET_ID", "0")
+    subprocess.run(["sh", str(ROOT / "scripts" / "net_up.sh"), net_id], check=True)
     eh = Ehyp(binary=os.environ.get("EHYP_BIN", str(ROOT / "bin" / "ehyp")), work=work / "ehyp")
-    log(f"boot installer {iso.name} -> {disk.name}")
-    eh.start(machine_toml(work, disk, iso))
+    log(f"boot {auto_iso.name} -> {disk.name} (unattended autoinstall)")
+    eh.start(machine_toml(work, disk, auto_iso, net_id))
     try:
-        log("1 - language")
-        wait_page(eh, [r"choose your language"], work, timeout=20 * 60, desc="language")
-        click_d(eh, *NEXT)
-        log("2 - accessibility")
-        wait_page(eh, [r"accessibility"], work, timeout=180, desc="accessibility")
-        click_d(eh, *NEXT)
-        log("3 - keyboard")
-        wait_page(eh, [r"keyboard layout", r"keyboard"], work, timeout=180, desc="keyboard")
-        click_d(eh, *NEXT)
-        log("4 - internet")
-        wait_page(eh, [r"internet connection", r"network"], work, timeout=300, desc="internet")
-        click_d(eh, *NEXT)
-        log("5 - update available (skip it)")
-        try:
-            wait_page(eh, [r"update is available", r"update now"], work, timeout=120, desc="update")
-            click_d(eh, *SKIP)
-        except StepTimeout:
-            log("  no update page")
-        log("6 - try or install")
-        wait_page(eh, [r"try or install", r"install ubuntu"], work, timeout=180, desc="welcome")
-        click_d(eh, *NEXT)
-        log("7 - installation type")
-        wait_page(eh, [r"installation type", r"interactive"], work, timeout=300, desc="type")
-        click_d(eh, *NEXT)
-        log("8 - applications")
-        wait_page(eh, [r"applications", r"third-party"], work, timeout=300, desc="apps")
-        click_d(eh, *NEXT)
-        log("9 - software")
-        wait_page(eh, [r"software", r"additional"], work, timeout=300, desc="software")
-        click_d(eh, *NEXT)
-        log("10 - disk setup: erase disk and install")
-        wait_page(eh, [r"disk setup", r"erase disk", r"how do you want to install"], work,
-                  timeout=300, desc="disk")
-        click_d(eh, *ERASE_DISK)
-        time.sleep(3)
-        click_d(eh, *NEXT)
-        log("11 - encryption (none, keep default)")
-        try:
-            wait_page(eh, [r"encryption"], work, timeout=180, desc="encryption")
-        except StepTimeout:
-            pass
-        click_d(eh, *NEXT)
-        log("12 - create your account")
-        wait_page(eh, [r"create your account", r"your name"], work, timeout=300, desc="account")
-        type_d(eh, 1139, 391, user)
-        type_d(eh, 1139, 443, f"{user}-desktop")
-        type_d(eh, 1139, 495, user)
-        type_d(eh, 1100, 555, password)
-        type_d(eh, 1100, 615, password)
-        click_d(eh, *NEXT)
-        log("13 - time zone")
-        wait_page(eh, [r"select your timezone", r"timezone"], work, timeout=300, desc="timezone")
-        click_d(eh, *NEXT)
-        log("14 - summary: install")
-        wait_page(eh, [r"ready to install", r"summary"], work, timeout=300, desc="summary")
-        click_d(eh, *NEXT)
-        log("15 - installing")
-        wait_page(eh, [r"installing", r"install(ing)? system"], work, timeout=300, desc="installing")
-        deadline = time.time() + 90 * 60
+        deadline = time.time() + 120 * 60
+        finished = False
+        dumped = False
+        last_log = 0.0
         while time.time() < deadline:
-            time.sleep(20)
-            fr = eh.screenshot()
-            eh.move(fr.width // 2, 8)
-            from bake.common import ocr
-            txt = ocr(fr)
-            if re.search(r"installation complete|restart now|install(ation)? is complete", txt):
-                mib = allocated_mib(disk)
-                log(f"  complete page (disk {mib} MiB)")
-                if mib >= 512:
-                    break
-            else:
-                log(f"  installing (disk {allocated_mib(disk)} MiB)")
-        else:
-            raise StepTimeout("install did not complete")
-        time.sleep(20)
+            if eh._proc and eh._proc.poll() is not None:
+                log("  ehyp exited (guest powered off)")
+                finished = True
+                break
+            txt = serial_text(serial)
+            if re.search(r"An error occurred\. Press enter to start a shell", txt) and not dumped:
+                log("  subiquity error screen; collecting logs over the serial shell")
+                dumped = True
+                time.sleep(2)
+                serial_send(work, "\r")
+                time.sleep(3)
+                for cmd in (
+                    "ls /var/log/installer /var/log/installer/subiquity* > /dev/ttyS0 2>&1\r",
+                    "grep -iE 'error|fail|E:|returned non-zero|exit status|Unable|not found' /var/log/installer/subiquity-server-debug.log /var/log/installer/curtin-install.log 2>&1 | tail -60 > /dev/ttyS0\r",
+                    "tail -80 /var/log/installer/curtin-install.log > /dev/ttyS0 2>&1\r",
+                    "echo ==DBG-DONE== > /dev/ttyS0\r",
+                ):
+                    serial_send(work, cmd)
+                    time.sleep(3)
+                time.sleep(5)
+                tail = serial_text(serial)
+                i = tail.rfind("==DBG-DONE==")
+                log("  ---- guest debug log ----\n" + tail[max(0, i - 12000):i + 20] + "\n  ---- end guest debug log ----")
+            if re.search(r"Power down|reboot: Power down|system is going down|Reached target.*(Power-Off|Shutdown)", txt, re.I):
+                log("  serial reports the install finished / powered down")
+                finished = True
+                time.sleep(10)
+                break
+            if time.time() - last_log > 30:
+                tail = txt[-200:].replace("\n", " | ")
+                log(f"  installing... ({allocated_mib(disk)} MiB on disk) serial: {tail[-120:]}")
+                last_log = time.time()
+            time.sleep(5)
+        if not finished:
+            raise StepTimeout("unattended install did not finish in 120 minutes")
     finally:
         try:
             eh.screenshot(work / "final-screen.png")
         except Exception:
             pass
         eh.close()
+    log(f"done: {disk} ({allocated_mib(disk)} MiB allocated)")
     if allocated_mib(disk) < 512:
         raise EhypError("disk too small after install")
-    log(f"done: {disk} ({allocated_mib(disk)} MiB allocated)")
     return disk
 
 
@@ -172,12 +227,13 @@ def main() -> int:
     ap.add_argument("--iso", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--disk-gb", type=int, default=DISK_GB)
+    ap.add_argument("--hostname", default="easyvm-ubuntu")
     ap.add_argument("--user", default="vmuser")
     ap.add_argument("--password", default="admin1")
     ap.add_argument("--publish", action="store_true")
     args = ap.parse_args()
     disk = run(pathlib.Path(args.iso), pathlib.Path(args.work), disk_gb=args.disk_gb,
-               user=args.user, password=args.password)
+               hostname=args.hostname, username=args.user, password=args.password)
     if args.publish:
         out = pathlib.Path(args.work) / "disk.raw.zst"
         publish_raw_zst(disk, out)
@@ -186,5 +242,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import re
     sys.exit(main())
