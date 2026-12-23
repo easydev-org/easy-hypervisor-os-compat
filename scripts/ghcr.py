@@ -76,10 +76,28 @@ def push(path: pathlib.Path, tag: str, title: str) -> None:
     r.read()
     conn.close()
     if r.status != 200:
-        # Monolithic upload: PUT the whole blob to /blobs/uploads/?digest=... (no POST/Location
-        # dance; GHCR accepts this and it works behind proxies that strip the Location header).
+        loc = None
+        for _try in range(3):
+            conn = http.client.HTTPSConnection(REGISTRY, timeout=3600)
+            conn.request("POST", f"/v2/{REPO}/blobs/uploads/",
+                         headers={"Authorization": "Bearer " + tok, "Content-Length": "0"})
+            r = conn.getresponse()
+            r.read()
+            loc = r.getheader("Location") or r.getheader("location")
+            uuid = r.getheader("docker-upload-uuid")
+            status = r.status
+            conn.close()
+            if not loc and uuid:
+                loc = f"/v2/{REPO}/blobs/uploads/{uuid}"
+            if loc and status // 100 == 2:
+                break
+            import time as _t
+            _t.sleep(2)
+        if not loc:
+            sys.exit(f"upload init failed {status}: no Location header")
+        sep = "&" if "?" in loc else "?"
         conn = http.client.HTTPSConnection(REGISTRY, timeout=3600)
-        conn.putrequest("PUT", f"/v2/{REPO}/blobs/uploads/?digest={digest}")
+        conn.putrequest("PUT", loc + sep + "digest=" + digest)
         conn.putheader("Authorization", "Bearer " + tok)
         conn.putheader("Content-Type", "application/octet-stream")
         conn.putheader("Content-Length", str(size))
