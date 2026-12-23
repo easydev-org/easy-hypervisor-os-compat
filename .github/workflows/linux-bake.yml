@@ -109,10 +109,12 @@ jobs:
           d="${{ matrix.distro }}"
           work="$WORK_DIR/$d"
           mkdir -p "$work"
-          python3 -u -m bake.linux.rootfs --iso "/tmp/isos/$d.iso" --work "$work" \
+          # must run as root: unsquashfs/mke2fs need to preserve ownership/devices and patch_root
+          # chowns files to the guest's accounts
+          sudo env "PATH=$PATH" python3 -u -m bake.linux.rootfs --iso "/tmp/isos/$d.iso" --work "$work" \
               --distro "$d" --hostname "easyvm-$d" --disk-gb 64
           test -f "$work/disk.raw"
-          sh scripts/smoke_desktop.sh "$work/disk.raw" "$WORK_DIR/$d-smoke" --timeout-sec 420
+          sudo env "PATH=$PATH" sh scripts/smoke_desktop.sh "$work/disk.raw" "$WORK_DIR/$d-smoke" --timeout-sec 420
           python3 -c "import pathlib; from bake.common import publish_raw_zst; publish_raw_zst(pathlib.Path('$work/disk.raw'), pathlib.Path('$work/disk.raw.zst'))"
           python3 scripts/ghcr.py push "$work/disk.raw.zst" "linux-$d" "linux-$d.raw.zst"
           rm -rf "$work" "$WORK_DIR/$d-smoke"

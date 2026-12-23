@@ -850,7 +850,7 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         log(f"unsquashfs outer {rootfs.name} -> {tmp}")
         r = subprocess.run(["unsquashfs", "-no-xattrs", "-f", "-d", str(tmp), str(rootfs)],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        if r.returncode != 0:
+        if r.returncode not in (0, 2):
             tail = (r.stdout or b"")[-1500:].decode("utf-8", "replace")
             log(f"unsquashfs outer failed rc={r.returncode}:\n{tail}")
             raise RuntimeError(f"unsquashfs outer failed rc={r.returncode}")
@@ -871,7 +871,11 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         log(f"unsquashfs {rootfs.name} ({rootfs.stat().st_size} bytes) -> {rootdir}")
         r = subprocess.run(["unsquashfs", "-no-xattrs", "-f", "-d", str(rootdir), str(rootfs)],
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        if r.returncode != 0:
+        # rc 2 = non-fatal (e.g. xattr/ownership warnings when not root); trust the tree instead
+        if r.returncode == 2:
+            tail = (r.stdout or b"")[-600:].decode("utf-8", "replace")
+            log(f"unsquashfs rc=2 (non-fatal): {tail.strip().splitlines()[-1] if tail.strip() else ''}")
+        if r.returncode not in (0, 2) or not (rootdir / "etc").exists():
             tail = (r.stdout or b"")[-1500:].decode("utf-8", "replace")
             log(f"unsquashfs failed rc={r.returncode}:\n{tail}")
             raise RuntimeError(f"unsquashfs failed rc={r.returncode}")
