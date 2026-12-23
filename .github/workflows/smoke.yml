@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       system:
-        description: "one system id, e.g. linux/ubuntu or microvm/alpine-minimal (blank = all match)"
+        description: "one system id, e.g. linux/ubuntu (blank = all match)"
         required: false
         default: ""
       group:
-        description: "one group: linux, bsd, illumos, windows, macos, android, otheros, microvm, fileos"
+        description: "one group: linux, bsd, illumos, windows, macos, android, otheros"
         required: false
         default: ""
       ehyp_ref:

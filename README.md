@@ -5,8 +5,8 @@ OS compatibility matrix for **easy-hypervisor** (`ehyp`): every OS / distributio
 qemu anywhere** — and a per-system smoke assertion proves the guest came up.
 
 * `systems/<id>/system.toml` — one self-contained manifest per OS:
-  * `[artifact]` GHCR repository + tag (plus optional `[[extra]]` assets, e.g. microvm kernels or
-    macOS OpenCore firmware),
+  * `[artifact]` GHCR repository + tag (plus optional `[[extra]]` assets, e.g. macOS OpenCore
+    firmware),
   * `[machine]` the exact `ehyp` machine TOML (`{disk}`, `{work}`, `{serial_log}` and `{<extra-key>}`
     placeholders are substituted at run time),
   * `[smoke]` what proves the guest booted: a serial marker, the VGA text buffer, a screen predicate
@@ -28,7 +28,6 @@ systems/windows/<flavour>/system.toml   6 Windows
 systems/macos/<release>/system.toml     3 macOS (14 + 15/26 upgraded from 14)
 systems/android/<flavour>/system.toml   2 Android-x86 disks
 systems/otheros/<name>/system.toml      9 other OS
-systems/microvm/<name>/system.toml      38 microvm guests (14 headless + 24 Arch desktops)
 ```
 
 ## Run locally
@@ -36,7 +35,6 @@ systems/microvm/<name>/system.toml      38 microvm guests (14 headless + 24 Arch
 ```sh
 # ehyp binary is required; any recent static build of easydev-org/easy-hypervisor works
 EHYP_BIN=/path/to/ehyp scripts/smoke.sh linux/ubuntu
-EHYP_BIN=/path/to/ehyp scripts/smoke.sh --group microvm
 EHYP_BIN=/path/to/ehyp scripts/smoke.sh --all
 ```
 
@@ -47,7 +45,8 @@ Pulled artifacts are cached under `$WORK/.cache/` when `CACHE=1` is set.
 ## CI
 
 `smoke.yml` takes `system` (one id, blank = all), `group` (`linux`, `bsd`, `illumos`, `windows`,
-`macos`, `android`, `otheros`, `microvm`), and `ehyp_ref` (default `main`). The
+`macos`, `android`, `otheros`), and `ehyp_ref` (default `main`). The ehyp-native microvm images
+live in [`easydev-org/easy-hypervisor-os`](https://github.com/easydev-org/easy-hypervisor-os). The
 `ehyp` job builds the static binary once from `easy-hypervisor` and every smoke job downloads that
 artifact, so there is no external token requirement.
 
