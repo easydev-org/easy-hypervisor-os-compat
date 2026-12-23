@@ -122,6 +122,8 @@ def push(path: pathlib.Path, tag: str, title: str) -> None:
     manifest = json.dumps({
         "schemaVersion": 2,
         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "annotations": {"org.opencontainers.image.source": f"https://github.com/{REPO}",
+                        "org.opencontainers.image.title": title},
         "config": {"mediaType": "application/vnd.oci.empty.v1+json",
                    "digest": EMPTY_CONFIG, "size": 2, "data": "e30="},
         "layers": [{"mediaType": LAYER_MEDIA, "digest": digest, "size": size,
