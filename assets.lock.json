@@ -48,6 +48,13 @@
   "tag": "bsd-openbsd-install",
   "title": "bsd-openbsd-install.qcow2"
  },
+ "disk-hurd-20260314-r2": {
+  "digest": "sha256:3b828668695d1fc3dcec69f59133f34d58ddf76be640f741bb0e6ba35485c211",
+  "size": 4194314240,
+  "source": "ghcr.io/easydev-org/easyvm-otheros:disk-hurd-20260314-r2",
+  "tag": "disk-hurd-20260314-r2",
+  "title": "debian-hurd-amd64-20260314.img.tar"
+ },
  "haiku-install": {
   "digest": "sha256:3ebc2d7c92ad522fd7550e08d693e24b655f3af3c4587f96a2654734f6b4e846",
   "size": 748683264,
