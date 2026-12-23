@@ -68,6 +68,13 @@ DISTROS = {
         "kernel": "/casper_pop-os_26.04_amd64_generic_debug_184/vmlinuz.efi",
         "initrd": "/casper_pop-os_26.04_amd64_generic_debug_184/initrd.gz",
         "patch_initrd_casper": False, "cmdline_extra": "",
+        # the Pop!_OS installer hook rewrites /etc/greetd/cosmic-greeter.toml on every boot
+        # with user = "${username}" from the kernel cmdline; without `username=` that is "" and
+        # greetd crashes ("initial session enabled but contained no user"). Disable the hook.
+        "initrd_drop": ["var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh",
+                        "usr/lib/dracut/hooks/pre-pivot/90-pop-installer.sh",
+                        "usr/lib/dracut/modules.d/90pop-installer", "lib/dracut/modules.d/90pop-installer",
+                        "etc/dracut.conf.d/90pop-installer.conf"],
     },
     "anduinos": {
         "rootfs": ["/LiveOS/rootfs.squashfs"], "kernel": "/LiveOS/vmlinuz",
@@ -110,10 +117,12 @@ DISTROS = {
         "patch_initrd_casper": False, "cmdline_extra": "",
     },
     "opensuse-leap-16.1": {
-        "rootfs": ["/LiveOS/rootfs.img", "/suse/x86_64/suse-leap-16.1-GM/root"],
+        # the ISO has /LiveOS/squashfs.img -> LiveOS/rootfs.img (a 6.5 GiB ext4 image)
+        "rootfs": ["/LiveOS/squashfs.img"],
         "kernel": "/boot/x86_64/loader/linux",
         "initrd": "/boot/x86_64/loader/initrd",
         "patch_initrd_casper": False, "cmdline_extra": "",
+        "rootfs_ext4_inner": "/LiveOS/rootfs.img",
     },
     "nixos": {
         "rootfs": ["/nix-store.squashfs"], "rootfs_is_nix_store": True,
@@ -354,8 +363,8 @@ def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = 
                 if session:
                     break
 
-    if (root / "etc/gdm3").exists():
-        gdm = root / "etc/gdm3/custom.conf"
+    if (root / "etc/gdm3").exists() or (root / "etc/gdm").exists():
+        gdm = root / ("etc/gdm3/custom.conf" if (root / "etc/gdm3").exists() else "etc/gdm/custom.conf")
         _set_kv(gdm, "daemon", "AutomaticLoginEnable", "true")
         _set_kv(gdm, "daemon", "AutomaticLogin", username)
         # AccountsService selects the session for autologin
@@ -436,6 +445,12 @@ def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = 
         # cosmic-session may need the user's groups (video/render/input) and a home; already set.
         # On Pop!_OS, the COSMIC greeter also needs the `cosmic-greeter` user; leave it alone.
 
+    # 7a. SELinux: our extraction drops xattrs (labels), so enforcing SELinux cannot start systemd.
+    selinux_cfg = root / "etc/selinux/config"
+    if selinux_cfg.exists():
+        t = selinux_cfg.read_text()
+        t = re.sub(r"^SELINUX=.*$", "SELINUX=disabled", t, flags=re.M)
+        selinux_cfg.write_text(t)
     # 7b. make sure the virtio devices are loaded even when the initramfs is hostonly (Pop!_OS):
     # /etc/modules-load.d is read by systemd-modules-load in the real root.
     ml = root / "etc/modules-load.d"
@@ -663,6 +678,24 @@ def patch_initrd_archiso(initrd: pathlib.Path, work: pathlib.Path) -> pathlib.Pa
     return out
 
 
+def patch_initrd_drop(initrd: pathlib.Path, work: pathlib.Path, drop: list[str]) -> pathlib.Path:
+    """Remove listed files/dirs from the initrd archive (same codec on repack)."""
+    raw = initrd.read_bytes()
+    prefix, codec, unpack, _tail = _unpack_initrd_tail(raw, work, "drop")
+    removed = []
+    for rel in drop:
+        t = unpack / rel
+        if t.is_dir():
+            shutil.rmtree(t)
+            removed.append(rel)
+        elif t.exists():
+            t.unlink()
+            removed.append(rel)
+    out = _repack_initrd(prefix, codec, unpack, work, "drop")
+    log(f"initrd patched ({codec}): dropped {removed}, {len(raw)} -> {len(out.read_bytes())} bytes")
+    return out
+
+
 def build_grub_efi(work: pathlib.Path, root_uuid: str, *, cmdline_extra: str = "") -> pathlib.Path:
     cfg = work / "grub-standalone.cfg"
     cmdline = ("root=UUID=%s rootfstype=ext4 rw console=tty0 console=ttyS0,115200 loglevel=7 %s"
@@ -760,7 +793,9 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         initrd_member: str, disk_gb: int = DISK_GB, password: str = "admin1",
         hostname: str = "easyvm-linux", cmdline_extra: str = "",
         patch_initrd_casper: bool = False, patch_initrd_arch: bool = False,
-        username: str = "vmuser", rootfs_is_nix_store: bool = False) -> pathlib.Path:
+        username: str = "vmuser", rootfs_is_nix_store: bool = False,
+        initrd_drop: list[str] | None = None,
+        rootfs_ext4_inner: str | None = None) -> pathlib.Path:
     work.mkdir(parents=True, exist_ok=True)
     media = work / "media"
     log(f"extracting rootfs/kernel/initrd from {disk_iso.name}")
@@ -789,7 +824,30 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
     rootdir = work / "rootdir"
     cleanup_rootdir(rootdir)
     rootdir.mkdir(parents=True)
-    if magic == b"hsqs":
+    if magic == b"hsqs" and rootfs_ext4_inner:
+        # e.g. openSUSE: squashfs.img contains LiveOS/rootfs.img (ext4). Unpack the squashfs, then
+        # expand the inner ext4 image with debugfs rdump into the real rootdir.
+        tmp = work / "outer-squashfs"
+        if tmp.exists():
+            shutil.rmtree(tmp)
+        tmp.mkdir(parents=True)
+        log(f"unsquashfs outer {rootfs.name} -> {tmp}")
+        shr("unsquashfs", "-no-xattrs", "-f", "-d", str(tmp), str(rootfs),
+            stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+        inner = tmp / rootfs_ext4_inner.lstrip("/")
+        if not inner.exists():
+            raise RuntimeError(f"inner ext4 image {rootfs_ext4_inner} not found under {tmp}")
+        rootdir.rmdir()
+        rootdir.mkdir(parents=True)
+        log(f"debugfs rdump {inner.name} ({inner.stat().st_size} bytes) -> {rootdir}")
+        r = subprocess.run(["debugfs", "-R", f"rdump / {rootdir}", str(inner)],
+                           capture_output=True, text=True)
+        if r.returncode != 0 and not (rootdir / "etc").exists():
+            raise RuntimeError(f"debugfs rdump failed: {r.stderr[:300]}")
+        # debugfs rdump creates `<rootdir>/<top-level entries>`; it can leave /lost+found etc.
+        shutil.rmtree(tmp, ignore_errors=True)
+        inner = None
+    elif magic == b"hsqs":
         log(f"unsquashfs {rootfs.name} ({rootfs.stat().st_size} bytes) -> {rootdir}")
         shr("unsquashfs", "-no-xattrs", "-f", "-d", str(rootdir), str(rootfs),
             stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
@@ -896,6 +954,8 @@ def run(disk_iso: pathlib.Path, work: pathlib.Path, *, rootfs_member: str, kerne
         initrd = patch_initrd(initrd, work)
     elif patch_initrd_arch:
         initrd = patch_initrd_archiso(initrd, work)
+    if initrd_drop:
+        initrd = patch_initrd_drop(initrd, work, initrd_drop)
     shutil.copyfile(initrd, boot / "initrd")
     root_uuid = str(uuid.uuid4())
     esp_mib = ESP_MIB
@@ -962,7 +1022,9 @@ def main() -> int:
                cmdline_extra=args.cmdline_extra,
                patch_initrd_casper=args.patch_initrd_casper,
                patch_initrd_arch=args.patch_initrd_arch, username=args.user,
-               rootfs_is_nix_store=bool(args.distro and DISTROS[args.distro].get("rootfs_is_nix_store")))
+               rootfs_is_nix_store=bool(args.distro and DISTROS[args.distro].get("rootfs_is_nix_store")),
+               initrd_drop=(DISTROS[args.distro].get("initrd_drop") if args.distro else None),
+               rootfs_ext4_inner=(DISTROS[args.distro].get("rootfs_ext4_inner") if args.distro else None))
     if args.publish:
         out = pathlib.Path(args.work) / "disk.raw.zst"
         publish_raw_zst(disk, out)

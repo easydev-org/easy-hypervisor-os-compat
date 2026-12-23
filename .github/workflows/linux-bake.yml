@@ -1,0 +1,127 @@
+name: linux-bake
+
+# Stage 2 of the Linux bake pipeline (see linux-iso.yml for stage 1):
+#   pull iso-linux-<distro> from GHCR -> bake/linux/rootfs.py (extract live rootfs, patch initrd+root,
+#   build 64 GiB raw disk with ESP + ext4 root) -> REAL desktop smoke (virtio-gpu, autologin,
+#   screenshot must show the desktop) -> zstd .raw.zst -> publish linux-<distro>.
+# A distro whose desktop smoke fails is NOT published.
+on:
+  workflow_dispatch:
+    inputs:
+      distro:
+        description: "one Linux distro id (e.g. ubuntu); blank = all"
+        required: false
+        default: ""
+      force:
+        description: "rebuild even if linux-<distro> was already published by this workflow"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: linux-bake-${{ inputs.distro || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      distros: ${{ steps.list.outputs.distros }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          sys.path.insert(0, "scripts")
+          import linux_isos
+          ids = sorted(linux_isos.ISOS)
+          one = os.environ.get("IN_DISTRO", "").strip()
+          if one:
+              ids = [i for i in ids if i == one]
+          print("distros=" + json.dumps(ids))
+          EOF
+        env:
+          IN_DISTRO: ${{ inputs.distro }}
+
+  bake:
+    needs: plan
+    if: ${{ needs.plan.outputs.distros != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        distro: ${{ fromJson(needs.plan.outputs.distros) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: enable /dev/kvm
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+          sudo modprobe kvm_intel 2>/dev/null || sudo modprobe kvm_amd 2>/dev/null || true
+          test -c /dev/kvm
+          sudo chmod 666 /dev/kvm
+
+      - name: apt deps (no qemu)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+              xorriso mtools squashfs-tools ovmf seabios cpio zstd \
+              grub-efi-amd64-bin grub2-common gdisk dosfstools \
+              python3-pil python3-numpy tesseract-ocr curl ca-certificates >/dev/null
+          ls -l /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/seabios/bios.bin
+
+      - name: build the static ehyp binary
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-ehyp.sh "$RUNNER_TEMP/ehyp"
+          chmod +x "$RUNNER_TEMP/ehyp/ehyp"
+
+      - name: pull the ISO artifact iso-linux-${{ matrix.distro }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/isos
+          python3 scripts/ghcr.py pull "iso-linux-${{ matrix.distro }}" "/tmp/isos/${{ matrix.distro }}.iso"
+
+      - name: bake ${{ matrix.distro }} (extract rootfs -> disk -> desktop smoke -> publish)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EHYP_BIN: ${{ runner.temp }}/ehyp/ehyp
+          ISO_DIR: /tmp/isos
+          WORK_DIR: ${{ runner.temp }}/bake
+        run: |
+          set -euo pipefail
+          d="${{ matrix.distro }}"
+          work="$WORK_DIR/$d"
+          mkdir -p "$work"
+          python3 -u -m bake.linux.rootfs --iso "/tmp/isos/$d.iso" --work "$work" \
+              --distro "$d" --hostname "easyvm-$d" --disk-gb 64
+          test -f "$work/disk.raw"
+          sh scripts/smoke_desktop.sh "$work/disk.raw" "$WORK_DIR/$d-smoke" --timeout-sec 420
+          python3 -c "import pathlib; from bake.common import publish_raw_zst; publish_raw_zst(pathlib.Path('$work/disk.raw'), pathlib.Path('$work/disk.raw.zst'))"
+          python3 scripts/ghcr.py push "$work/disk.raw.zst" "linux-$d" "linux-$d.raw.zst"
+          rm -rf "$work" "$WORK_DIR/$d-smoke"
+
+      - name: upload the desktop screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.distro }}
+          path: ${{ runner.temp }}/bake/${{ matrix.distro }}-smoke/desktop.png
+          if-no-files-found: ignore
+          retention-days: 14
