@@ -91,8 +91,8 @@
   "title": "image.iso.tar"
  },
  "linux-anduinos": {
-  "digest": "sha256:99b5c59dea6c85026df41090fd8a855bc8ea49bc352b1f341df37b4eb86ad942",
-  "size": 2499465821,
+  "digest": "sha256:4c1f0b279cf2f6236ee1a1a0eda21a4db2c3a36cc6d8a30e380db3e974943f57",
+  "size": 2500825727,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:linux-anduinos",
   "tag": "linux-anduinos",
   "title": "linux-anduinos.raw.zst"
