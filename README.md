@@ -50,6 +50,25 @@ live in [`easydev-org/easy-hypervisor-os`](https://github.com/easydev-org/easy-h
 `ehyp` job builds the static binary once from `easy-hypervisor` and every smoke job downloads that
 artifact, so there is no external token requirement.
 
+## Linux bake pipeline (3-stage CI)
+
+All 14 desktop Linux disks are built inside this repository, self-contained (no `easyvm-*` GHCR
+dependency). Each `linux-<distro>` asset is a 64 GiB sparse raw disk (`ESP + ext4 root`) produced by
+extracting the distro's live rootfs, patching the initrd/root offline, and proving a real desktop
+login via a screenshot smoke (`scripts/smoke_desktop.sh`):
+
+1. `linux-iso.yml` — download + sha256-verify the distro ISO → GHCR `iso-linux-<distro>`
+   (mx/pearos are mirrored from the public `easyvm-linux` GHCR because upstream blocks CI runners).
+2. `linux-bake.yml` — pull `iso-linux-<distro>` → `bake/linux/rootfs.py` (rootfs + minimal
+   busybox initramfs for NixOS/MX, squashfs/erofs/ext4-inner/multi-layer, SELinux off, autologin)
+   → `smoke_desktop.sh` (virtio-gpu 1920x1080, `nonblack>=0.50 && colorful>=0.02 && uniq>=64`)
+   → zstd → GHCR `linux-<distro>`. A distro that fails the desktop smoke is **not** published.
+3. `smoke.yml` — pull `linux-<distro>` and boot it under `ehyp`.
+
+`scripts/ghcr.py` pushes OCI artifacts (including `org.opencontainers.image.source`); the org
+package must be public and Actions needs `write` access (repo secret `GHCR_TOKEN` PAT is used when
+`github.token` is denied).
+
 ## Known failures / flakiness
 
 Boot failures and the root cause / blocker for each disk are tracked in
