@@ -57,10 +57,15 @@ artifact, so there is no external token requirement.
 Boot failures and the root cause / blocker for each disk are tracked in
 [issue #1 "Published-disk smoke failures under ehyp"](https://github.com/easydev-org/easy-hypervisor-os-compat/issues/1):
 
-* `android/blissos` (`android-blissos-install`) — open: the qcow2 image has 57k **deflate/zlib**
-  compressed clusters (`compression_type=0`), and ehyp's qcow2 reader (`disk.rs::read_cluster`) only
-  decodes **zstd** compressed clusters; OVMF sees `BLK0` but no `FS0` and falls into the EFI shell.
-  The older `android/blissos-vm` disk (no compressed clusters) passes.
+* `android/blissos` (`android-blissos-install`) — **fixed**: the qcow2 image has 57k **deflate/zlib**
+  compressed clusters (`compression_type=0`), which ehyp now decodes (raw deflate + zlib fallback,
+  `easy-hypervisor@fea68c8`); verified PASS with ehyp `bf5123b` (91s, 322519 non-black px) once the
+  runner had `python3-pil`/`python3-numpy` and a clean (unwritten) cached disk blob.
+  For `mode = "screen"`, the runner now fails fast when `python3-pil`/`python3-numpy` are missing
+  (previously every poll logged "screen decode error" and timed out). `run_one.py` also always
+  delegates the cached blob to `pull-artifact.sh`, which re-downloads when the file size no longer
+  matches the GHCR manifest — manifests use `overlay = false`, so a previous boot's guest writes can
+  grow the cached qcow2 and break later runs unless it is refreshed.
 * `windows-11`, `windows-tiny11core`, `otheros/hurd` — flaky on first boot (stuck at the Tiano /
   Windows Boot Manager frame or an AHCI IDENTIFY timeout); re-running the same smoke passes.
 * `windows-tiny11`, `windows-server2025`, macOS 15/26 and the long Linux install disks can take
