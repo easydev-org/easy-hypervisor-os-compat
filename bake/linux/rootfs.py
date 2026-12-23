@@ -398,8 +398,10 @@ def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = 
     if (root / "etc/greetd").exists():
         # COSMIC/greetd (Pop!_OS): start the user's session directly instead of the greeter.
         # Pop!_OS boots the greeter through /etc/greetd/cosmic-greeter.toml (greetd --config),
-        # whose [default_session] is the greeter; adding [initial_session] makes greetd run the
-        # session as `username` without a prompt.
+        # whose [default_session] is the greeter; adding [initial_session] (with spaces around `=`
+        # as greetd's hand-written TOML parser requires, and user= for the `command`) makes greetd
+        # run the session as `username` without a prompt. Also adds the `cosmic-session` wrapper if
+        # it is not on PATH; greetd uses command as an argv, so `cosmic-session` must exist.
         session_cmd = "cosmic-session"
         for cfgname in ("config.toml", "cosmic-greeter.toml"):
             cfg = root / "etc/greetd" / cfgname
@@ -409,9 +411,37 @@ def patch_root(root: pathlib.Path, *, password: str = "admin1", hostname: str = 
             if "initial_session" not in text:
                 cfg.write_text(text.rstrip("\n") +
                                f'\n\n[initial_session]\ncommand = "{session_cmd}"\nuser = "{username}"\n')
+            else:
+                # Pop!_OS ships [initial_session] with user = "" (and command = "start-cosmic").
+                lines = text.splitlines()
+                out, insec = [], False
+                for l in lines:
+                    st = l.strip()
+                    if st.startswith("[") and st.endswith("]"):
+                        insec = (st == "[initial_session]")
+                        out.append(l)
+                        continue
+                    if insec and st.split("=", 1)[0].strip() == "user":
+                        out.append(f'user = "{username}"')
+                        continue
+                    out.append(l)
+                cfg.write_text("\n".join(out) + "\n")
+        # ensure cosmic-session is reachable as a bare command name for greetd
+        cs = root / "usr/bin/cosmic-session"
+        if cs.exists():
+            try:
+                cs.chmod(cs.stat().st_mode | 0o111)
+            except Exception:
+                pass
         # cosmic-session may need the user's groups (video/render/input) and a home; already set.
         # On Pop!_OS, the COSMIC greeter also needs the `cosmic-greeter` user; leave it alone.
 
+    # 7b. make sure the virtio devices are loaded even when the initramfs is hostonly (Pop!_OS):
+    # /etc/modules-load.d is read by systemd-modules-load in the real root.
+    ml = root / "etc/modules-load.d"
+    ml.mkdir(parents=True, exist_ok=True)
+    (ml / "99-easyvm-virtio.conf").write_text(
+        "virtio_gpu\nvirtio_input\nvirtio_net\nvirtio_blk\nvirtio_scsi\nvirtio_balloon\nvirtio_console\n")
     # 8. keep the session from locking/blanking on the smoke screenshot
     if (root / "usr/share/glib-2.0/schemas").exists():
         dd = root / "etc/dconf/db/local.d"

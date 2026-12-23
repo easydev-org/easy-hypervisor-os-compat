@@ -37,24 +37,34 @@ for d in "$@"; do
         [ -f "$fw" ] || { echo "missing $fw — apt-get install -y ovmf seabios" >&2; exit 1; }
     done
     echo "--- build $d"
-    python3 -u -m bake.linux.rootfs --iso "$iso" --work "$work" --distro "$d" \
-        --hostname "easyvm-$d" --disk-gb 64 2>&1 | tee "$WORK_ROOT/$d-bake.log"
+    if ! python3 -u -m bake.linux.rootfs --iso "$iso" --work "$work" --distro "$d" \
+            --hostname "easyvm-$d" --disk-gb 64 > "$WORK_ROOT/$d-bake.log" 2>&1; then
+        cat "$WORK_ROOT/$d-bake.log"; echo "linux/$d: build FAILED" >&2; exit 1
+    fi
+    cat "$WORK_ROOT/$d-bake.log"
     if [ ! -f "$work/disk.raw" ] || [ "$(stat -c %b "$work/disk.raw")" -lt 1000000 ]; then
         echo "linux/$d: bake produced no usable disk" >&2; exit 1
     fi
     echo "--- desktop smoke $d"
     pkill -x ehyp 2>/dev/null || true
     if ! sh scripts/smoke_desktop.sh "$work/disk.raw" "$WORK_ROOT/$d-smoke" --timeout-sec 420 \
-            2>&1 | tee "$WORK_ROOT/$d-smoke.log"; then
+            > "$WORK_ROOT/$d-smoke.log" 2>&1; then
+        cat "$WORK_ROOT/$d-smoke.log"
         echo "linux/$d: desktop smoke FAILED — not publishing" >&2
         exit 1
     fi
+    cat "$WORK_ROOT/$d-smoke.log"
     echo "--- compress $d"
-    python3 -c "import pathlib,sys; sys.path.insert(0,'$ROOT'); from bake.common import publish_raw_zst; publish_raw_zst(pathlib.Path('$work/disk.raw'), pathlib.Path('$work/disk.raw.zst'))"
+    if ! python3 -c "import pathlib,sys; sys.path.insert(0,'$ROOT'); from bake.common import publish_raw_zst; publish_raw_zst(pathlib.Path('$work/disk.raw'), pathlib.Path('$work/disk.raw.zst'))"; then
+        echo "linux/$d: compress FAILED" >&2; exit 1
+    fi
     echo "--- publish $d"
-    python3 -u scripts/push_artifact.py "$work/disk.raw.zst" \
-        easydev-org/easy-hypervisor-os-compat "linux-$d" "linux-$d.raw.zst" \
-        2>&1 | tee "$WORK_ROOT/$d-push.log"
+    if ! python3 -u scripts/push_artifact.py "$work/disk.raw.zst" \
+            easydev-org/easy-hypervisor-os-compat "linux-$d" "linux-$d.raw.zst" \
+            > "$WORK_ROOT/$d-push.log" 2>&1; then
+        cat "$WORK_ROOT/$d-push.log"; echo "linux/$d: push FAILED" >&2; exit 1
+    fi
+    tail -2 "$WORK_ROOT/$d-push.log"
     # keep the final desktop screenshot as evidence, delete big intermediates
     mkdir -p /work/smoke && cp "$WORK_ROOT/$d-smoke/desktop.png" "/work/smoke/$d.desktop.png" 2>/dev/null || true
     rm -rf "$work" "$WORK_ROOT/$d-smoke" "$WORK_ROOT/$d-smoke-ghcr"
