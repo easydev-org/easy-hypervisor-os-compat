@@ -28,11 +28,11 @@
   "title": "bsd-netbsd-install.qcow2"
  },
  "bsd-openbsd-install": {
-  "digest": "sha256:dae37239b48d71e6a41560a25d80e487e68e6256d6e04c3dd05dd38499f0da6a",
-  "size": 963510272,
-  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-openbsd-install",
+  "digest": "",
+  "size": 771898175,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-openbsd-install",
   "tag": "bsd-openbsd-install",
-  "title": "bsd-openbsd-install.qcow2"
+  "title": "bsd-openbsd-install.raw.zst"
  },
  "disk-hurd-20260314-r2": {
   "digest": "sha256:3b828668695d1fc3dcec69f59133f34d58ddf76be640f741bb0e6ba35485c211",

@@ -21,10 +21,13 @@ while [ $# -gt 0 ]; do
 done
 EHYP="${EHYP_BIN:-/work/oscompat/bin/ehyp}"
 ROOT="${REMOTE_ROOT:-/work/oscompat}"
+DISPLAY_DEVICE="${DISPLAY_DEVICE:-virtio-gpu}"
+DISPLAY_W="${DISPLAY_W:-1920}"
+DISPLAY_H="${DISPLAY_H:-1080}"
 mkdir -p "$WORK"
-python3 - "$ROOT" "$DISK" "$WORK" "$EHYP" "$TIMEOUT" <<'PY'
+python3 - "$ROOT" "$DISK" "$WORK" "$EHYP" "$TIMEOUT" "$DISPLAY_DEVICE" "$DISPLAY_W" "$DISPLAY_H" <<'PY'
 import os, pathlib, re, sys, time
-root, disk, work, ehyp_bin, timeout = sys.argv[1:6]
+root, disk, work, ehyp_bin, timeout, disp_dev, disp_w, disp_h = sys.argv[1:9]
 sys.path.insert(0, root)
 from bake.common import log
 from scripts.ehypctl import Ehyp, StepTimeout
@@ -57,9 +60,9 @@ overlay = false
 [storage]
 controller = "virtio-blk"
 [display]
-device = "virtio-gpu"
-width = 1920
-height = 1080
+device = "{disp_dev}"
+width = {disp_w}
+height = {disp_h}
 [network]
 device = "virtio-net"
 mac = "52:54:00:56:4d:01"
@@ -70,7 +73,7 @@ allow_msi = true
 allow_intx_fallback = true
 '''
 eh = Ehyp(binary=ehyp_bin, work=work / "ehyp")
-log(f"smoke_desktop: boot {disk.name} with virtio-gpu 1920x1080")
+log(f"smoke_desktop: boot {disk.name} with {disp_dev} {disp_w}x{disp_h}")
 eh.start(cfg)
 ok = False
 last = ""
