@@ -79,7 +79,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
               xorriso mtools squashfs-tools ovmf seabios cpio zstd \
               grub-efi-amd64-bin grub2-common gdisk dosfstools \
-              python3-pil python3-numpy tesseract-ocr curl ca-certificates >/dev/null
+              python3-pil python3-numpy tesseract-ocr curl ca-certificates busybox-static xz-utils >/dev/null
           ls -l /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/seabios/bios.bin
 
       - name: build the static ehyp binary
