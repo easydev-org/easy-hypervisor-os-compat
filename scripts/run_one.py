@@ -67,8 +67,9 @@ def magic(p: pathlib.Path) -> bytes:
 
 def ghcr_fetch(ref: str, dest: pathlib.Path) -> None:
     repo, tag = ref.rsplit(":", 1)
-    if dest.exists() and dest.stat().st_size > 0:
-        return
+    # Always delegate to pull-artifact.sh: it checks the cached file against the manifest size and
+    # re-downloads on mismatch. A bare "exists and non-empty" check would reuse a cache blob that
+    # an earlier run's guest wrote to (overlay=false), which then fails to boot.
     dest.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
         ["bash", str(pathlib.Path(__file__).resolve().parent / "pull-artifact.sh"),
@@ -192,7 +193,15 @@ def main() -> int:
     cache = base / ".cache" if os.environ.get("CACHE") == "1" else work / "downloads"
     manifest = tomllib.loads(manifest_path.read_text())
     print(f"  manifest: {manifest_path}")
-
+    # Fail fast when screen mode cannot decode frames, instead of spinning until timeout with
+    # "screen decode error" on every poll.
+    if manifest.get("smoke", {}).get("mode") == "screen":
+        try:
+            import PIL  # noqa: F401
+            import numpy  # noqa: F401
+        except ImportError as e:
+            print(f"::error:: mode=screen needs python3-pil and python3-numpy ({e})", file=sys.stderr)
+            return 2
     subst = {"work": str(work / "wd"), "serial_log": str(work / "serial.log")}
     if "artifact" in manifest:
         disk = materialize(manifest["artifact"], work, "disk", cache)
