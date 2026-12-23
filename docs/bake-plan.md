@@ -148,3 +148,29 @@ ehyp `serve` 的控制面已经支持：`launch`（TOML 或 easyvm 风格字段�
   （重烤盘不再有 qemu 写坏的压缩簇/未刷盘问题）。
 - 所有产出盘在 `ghcr.io/easydev-org/easy-hypervisor-os-compat` 包内，并写入 `assets.lock.json`
   （tag / digest / size / 源构建 run id）。
+
+---
+
+## 7. Linux 直接提取 rootfs（2026-12-23 起采用）
+
+`bake/linux/rootfs.py` 跳过交互式/自动安装器，直接从发行版安装 ISO 的 live rootfs 生成可启动盘：
+
+1. `xorriso -osirrox -extract` 取出 ISO 内的 rootfs（squashfs / livefs）、`vmlinuz`、`initrd`；
+2. `unsquashfs -no-xattrs` 解到目录 → 离线改 `/etc/shadow`（root 和首个普通用户密码 `admin1`）、
+   加 `serial-getty@ttyS0` wanted 链接、写 hostname；
+3. 把 rootfs 打包成 ext4 镜像（`mke2fs -d`），把 `vmlinuz`/`initrd` 放进 `/boot`；
+4. 用 `grub-mkstandalone` 生成带内置 `grub.cfg`（`search --fs-uuid` + `root=UUID=<p2> rootfstype=ext4 ro console=ttyS0`）的
+   `BOOTX64.EFI`，做成 512M FAT32 ESP；
+5. `sgdisk` 建 GPT + `dd conv=sparse` 拼成 64 GiB sparse `disk.raw`（p1 ESP, p2 ext4）；
+6. `scripts/smoke_raw.sh` 用 ehyp 启这块盘验证到 `login:` → `.raw.zst` → `push_artifact.py` →
+   再用 `run_one.py` 从 GHCR 拉回验证。
+
+需要按族打 initrd 补丁（`DISTROS` 里逐发行版声明）：
+
+- Ubuntu 系（ubuntu/kubuntu/mint/popos/zorin/pearos…，casper）：initrd 末尾是 zstd 压缩的
+  initramfs-tools cpio，`conf/conf.d/default-boot-to-casper.conf` 把 `BOOT=casper`；删掉该 conf 与 casper 脚本，
+  用 `cpio` 重打包并 zstd 压缩接回原前缀（`--patch-initrd-casper`）。
+- Arch 系（cachyos/endeavour/manjaro，archiso）：initrd 末尾是 xz 压缩的 initcpio cpio，`/config` 里
+  `HOOKS=...archiso...`；改成 `EARLYHOOKS="udev"/HOOKS="udev"/LATEHOOKS=""` 再 xz（CRC32、preset 6）重打包
+  （`--patch-initrd-arch`）。内核自带 XZ 解码器不接受 CRC64。
+- AnduinOS：dracut 通用 initrd，直接吃 `root=UUID=`，无需补丁。
