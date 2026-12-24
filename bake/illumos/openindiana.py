@@ -32,7 +32,7 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
         #    The menu repaints while booting; send 3+return once the prompt is stable, then wait
         #    until the live system shows either the MATE desktop or the text console login (if the
         #    live desktop's graphical login service fails, the live root is unusable that boot).
-        ins.wait_for(r"to select the language|chinese.*simplified", 600, desc="language menu")
+        ins.wait_for(r"to select the language you wish to use|default is 3", 600, desc="language menu")
         time.sleep(5)
         ins.type("3", settle=2)
         ins.key("ret", settle=8)
