@@ -118,6 +118,27 @@
   "tag": "iso-9front-11952",
   "title": "9front-11952.amd64.iso.tar"
  },
+ "iso-android-waydroid-cloud": {
+  "digest": "sha256:91486a31cc64b9e73cd722228a76af744144b36e3f390424a54f748de4ed83d8",
+  "size": 3221225472,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-android-waydroid-cloud",
+  "tag": "iso-android-waydroid-cloud",
+  "title": "debian-13-genericcloud-amd64.raw"
+ },
+ "iso-android-waydroid-system": {
+  "digest": "sha256:f233d970172da18d800767645926e9473c436ac621c2d9706e827e1f0aaf1e81",
+  "size": 847449341,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-android-waydroid-system",
+  "tag": "iso-android-waydroid-system",
+  "title": "lineage-20.0-20260927-VANILLA-waydroid_x86_64-system.zip"
+ },
+ "iso-android-waydroid-vendor": {
+  "digest": "sha256:21c23bb86a1c9aac0f8c6488142fc6ce34a07d5417cbd7871b7e06e40d6afc1d",
+  "size": 189818691,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-android-waydroid-vendor",
+  "tag": "iso-android-waydroid-vendor",
+  "title": "lineage-20.0-20261022-MAINLINE-waydroid_x86_64-vendor.zip"
+ },
  "iso-aros-202609": {
   "digest": "sha256:181d0143e114ecafa953d26c55dc291f926a10d0dd3c28f3352f28b74ca0daa9",
   "size": 455495680,
@@ -418,13 +439,6 @@
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:tribblix-install",
   "tag": "tribblix-install",
   "title": "tribblix-install.raw.zst"
- },
- "waydroid-lineage20": {
-  "digest": "sha256:602e42ea5147e7c65a904ece92663646b659d04383afaa30fc16d327542f0904",
-  "size": 2579148853,
-  "source": "ghcr.io/easydev-org/easyvm-linux:waydroid-lineage20",
-  "tag": "waydroid-lineage20",
-  "title": "waydroid-lineage20.raw.zst"
  },
  "windows-10": {
   "digest": "sha256:886607c6807be25969575d4669642b89a4197d0154ecca7e64df9b62132a2960",
