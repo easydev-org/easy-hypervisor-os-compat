@@ -21,9 +21,9 @@ qemu anywhere** — and a per-system smoke assertion proves the guest came up.
 ## Layout
 
 ```
-systems/linux/<distro>/system.toml      14 desktop Linux + waydroid
-systems/bsd/<distro>/system.toml        5 BSD
-systems/illumos/<distro>/system.toml    4 illumos
+systems/linux/<distro>/system.toml      14 desktop Linux
+systems/bsd/<distro>/system.toml        6 BSD
+systems/illumos/<distro>/system.toml    4 illumos (3 rebuilt here + OpenIndiana awaiting easy-hypervisor#2)
 systems/windows/<flavour>/system.toml   6 Windows
 systems/macos/<release>/system.toml     3 macOS (14 + 15/26 upgraded from 14)
 systems/android/<flavour>/system.toml   2 Android disks (BlissOS x86_64 + Waydroid LineageOS)
