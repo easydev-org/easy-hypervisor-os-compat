@@ -93,6 +93,13 @@ jobs:
           bash scripts/fetch-ehyp.sh "$RUNNER_TEMP/ehyp"
           chmod +x "$RUNNER_TEMP/ehyp/ehyp"
 
+      - name: fetch the MidnightBSD mports desktop closure (MidnightBSD only)
+        if: ${{ matrix.distro == 'midnightbsd' }}
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /work/bake
+          sudo python3 scripts/bsd_mports.py --mports-dir /work/bake/mb-mports --local-dir /work/bake/mb-local
+
       - name: pull the ISO + mother appliance for ${{ matrix.distro }}
         env:
           GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}

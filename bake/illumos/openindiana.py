@@ -28,11 +28,37 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
     log("booting the OpenIndiana GUI live medium")
     ins.start()
     try:
-        # 1. the text language menu: 3 (English) + return  (the loader's serial output is garbled
-        #    by its backspace spinner, so the screen is the reliable witness)
-        ins.wait_for(r"chinese.*simplified|to select the language", 600, desc="language menu")
+        # 1. the text language menu (after "preparing live image for use"): 3 (English) + return.
+        #    The menu repaints while booting; send 3+return once the prompt is stable, then wait
+        #    until the live system shows either the MATE desktop or the text console login (if the
+        #    live desktop's graphical login service fails, the live root is unusable that boot).
+        ins.wait_for(r"to select the language|chinese.*simplified", 600, desc="language menu")
+        time.sleep(5)
         ins.type("3", settle=2)
         ins.key("ret", settle=8)
+        for attempt in range(10):
+            time.sleep(8)
+            txt = ins.ocr()
+            if "user selected: english" in txt or "configuring devices" in txt or \
+               "applications" in txt or "console login" in txt:
+                break
+            if "chinese" in txt or "to select the language" in txt:
+                ins.type("3", settle=2)
+                ins.key("ret", settle=8)
+        # wait for the live MATE desktop (the live image can take ~11 min to unpack itself); if
+        # the live root fills up, the text console login appears instead
+        d = time.time() + 1500
+        while time.time() < d:
+            txt = ins.ocr()
+            if "applications" in txt and "places" in txt:
+                break
+            if "console login" in txt and "user selected: english" in txt:
+                raise RuntimeError(
+                    "OpenIndiana live desktop failed to start (lightdm in maintenance; live root "
+                    "filesystem full) - ocr=" + txt[-200:])
+            time.sleep(10)
+        else:
+            raise StepTimeout("live MATE desktop never appeared")
 
         # 2. live MATE desktop
         ins.wait_for(r"applications.*places|places.*system", 600, desc="live desktop")
