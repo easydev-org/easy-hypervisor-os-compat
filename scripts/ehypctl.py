@@ -117,7 +117,7 @@ class Ehyp:
         self._proc = subprocess.Popen(argv, stdout=self._logf, stderr=subprocess.STDOUT,
                                       stdin=subprocess.DEVNULL, start_new_session=True, env=env)
         self._started_at = time.time()
-        deadline = time.time() + 30
+        deadline = time.time() + 90
         while time.time() < deadline:
             if self._proc.poll() is not None:
                 raise EhypError(f"ehyp exited early rc={self._proc.returncode}: {self._tail()}")
@@ -128,7 +128,7 @@ class Ehyp:
             except Exception:
                 pass
             time.sleep(0.3)
-        raise EhypError(f"ehyp did not answer within 30s: {self._tail()}")
+        raise EhypError(f"ehyp did not answer within 90s: {self._tail()}")
 
     def _tail(self, n: int = 800) -> str:
         try:
