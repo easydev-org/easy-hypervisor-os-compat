@@ -53,7 +53,9 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
             raise RuntimeError("OmniOS disk page never advanced to the pool page")
         ins.key("ret", settle=10)  # pool page: Continue
 
-        ins.wait_for(r"hostname", 120, desc="hostname page")
+        # OCR of the hostname page sometimes reads the label as "ha et" (the focused field/cursor
+        # covers letters on the slower CI runner); accept either spelling.
+        ins.wait_for(r"hostname|ha\s*et|host name", 180, desc="hostname page")
         ins.key("ret", settle=10)
 
         ins.wait_for(r"identify a location|utc", 120, desc="timezone page")
