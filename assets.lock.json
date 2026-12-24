@@ -322,11 +322,11 @@
   "title": "disk.qcow2"
  },
  "smartos-install": {
-  "digest": "sha256:e49e5f6923c23b60c142698955e26918d00e4b594cadaf6aaa6fe57e1910bd2a",
-  "size": 1812665344,
-  "source": "ghcr.io/easydev-org/easyvm-solaris:smartos-install",
+  "digest": "sha256:4b744c39c0182e9ac275f2e477826a23454c70aa5b0e81297daa144b7e535ae6",
+  "size": 224093752,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:smartos-install",
   "tag": "smartos-install",
-  "title": "smartos-install.qcow2"
+  "title": "smartos-install.raw.zst"
  },
  "tribblix-install": {
   "digest": "sha256:141f61a844c7dfb155bcc73141b012bb3260de51a5e166f3219df392cf5ea5cc",
