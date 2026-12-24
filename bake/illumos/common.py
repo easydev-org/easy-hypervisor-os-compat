@@ -41,7 +41,8 @@ class Installer:
                  *, memory_mib: int = 4096, vcpus: int = 4, cpu: str = "skylake-client-v4",
                  extra_disks: list[pathlib.Path] | None = None,
                  cdroms: list[pathlib.Path] | None = None, width: int = 1024, height: int = 768,
-                 net_mac: str = "52:54:00:56:4d:01", xhci: bool = True):
+                 net_mac: str = "52:54:00:56:4d:01", xhci: bool = True,
+                 storage: str = "virtio-blk-legacy"):
         self.work = work
         self.work.mkdir(parents=True, exist_ok=True)
         self.serial = work / "serial.log"
@@ -72,7 +73,7 @@ serial_log = "{self.serial}"
         for d in disks[1:]:
             cfg += "[[disks]]\n" + d + "\n"
         cfg += f'''[storage]
-controller = "virtio-blk"
+controller = "{storage}"
 [display]
 device = "stdvga"
 width = {width}

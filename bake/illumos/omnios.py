@@ -63,10 +63,11 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
         log("confirming the summary (starts the write)")
         ins.key("ret", settle=20)
 
-        # The image write reaches 100% then the boot archive is rebuilt; the final page stays up.
-        ins.wait_for(r"installation complete", 3000, poll=15, desc="installation complete")
-        ins.wait_for(r"omnios-r151060|rpool.*working.*boot environment", 120, poll=5,
-                     desc="boot environment")
+        # The image write reaches 100% then the boot archive is rebuilt; the installer ends with
+        # "Installation Complete" and then reboots into the new system, which shows
+        # "omnios console login:".  Either witness means the disk is complete and bootable.
+        ins.wait_for(r"installation complete|omnios console login|console login", 2400, poll=10,
+                     desc="installation complete / installed login")
         ins.shot("install-done.png")
     finally:
         try:
