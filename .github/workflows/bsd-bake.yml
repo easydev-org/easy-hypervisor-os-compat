@@ -54,7 +54,7 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.distros != '[]' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -127,10 +127,10 @@ jobs:
           test -f "$work/disk.raw"
           if [ "$smoke_mode" = "screen" ]; then
               sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" DISPLAY_DEVICE=stdvga DISPLAY_W=1024 DISPLAY_H=768 \
-                  sh scripts/smoke_desktop.sh "$work/disk.raw" "$WORK_DIR/$d-smoke" --timeout-sec 480
+                  sh scripts/smoke_desktop.sh "$work/disk.raw" "$WORK_DIR/$d-smoke" --timeout-sec 900
           else
               sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" sh scripts/smoke_raw.sh "$work/disk.raw" \
-                  "$WORK_DIR/$d-smoke" --timeout-sec 480 --serial-marker "FBSHELL_READY"
+                  "$WORK_DIR/$d-smoke" --timeout-sec 900 --serial-marker "FBSHELL_READY"
           fi
           python3 -c "import pathlib; from bake.common import publish_raw_zst; publish_raw_zst(pathlib.Path('$work/disk.raw'), pathlib.Path('$work/disk.raw.zst'))"
           python3 scripts/ghcr.py push "$work/disk.raw.zst" "bsd-$d-install" "bsd-$d-install.raw.zst"

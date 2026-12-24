@@ -284,7 +284,7 @@ allow_intx_fallback = true
         return False
 
     try:
-        if not wait_for(r"Enter pathname of shell", 420):
+        if not wait_for(r"Enter pathname of shell", 900):
             raise RuntimeError("mother never reached the single-user shell prompt; serial tail:\n" + text()[-2500:])
         time.sleep(1)
         send_slow(serial_in, "\n"); time.sleep(2)

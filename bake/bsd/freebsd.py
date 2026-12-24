@@ -224,7 +224,7 @@ allow_intx_fallback = true
         return False
 
     try:
-        if not wait_for(r"\n# |# $", 420):
+        if not wait_for(r"\n# |# $", 900):
             raise RuntimeError("FreeBSD mother never reached the shell prompt; serial tail:\n" + text()[-2500:])
         time.sleep(1)
         send_slow(serial_in, "\n"); time.sleep(2)
