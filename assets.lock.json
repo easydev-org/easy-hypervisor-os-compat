@@ -7,11 +7,11 @@
   "title": "android-blissos-install.qcow2"
  },
  "bsd-freebsd-install": {
-  "digest": "sha256:4a5a9173b36d54ce8029dee64c175bc2c5713007096790604f03d40f54a1c430",
-  "size": 2463432704,
-  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-freebsd-install",
+  "digest": "",
+  "size": 188957399,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-freebsd-install",
   "tag": "bsd-freebsd-install",
-  "title": "bsd-freebsd-install.qcow2"
+  "title": "bsd-freebsd-install.raw.zst"
  },
  "bsd-ghostbsd-install": {
   "digest": "",
