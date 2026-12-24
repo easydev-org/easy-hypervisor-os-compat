@@ -134,8 +134,12 @@ allow_intx_fallback = true
                 (self.work / "last-ocr.txt").write_text(txt)
                 return txt
             time.sleep(poll)
-        (self.work / f"timeout-{desc or 'page'}.png").write_bytes(self.eh.screenshot().png)
-        (self.work / f"timeout-{desc or 'page'}.txt").write_text(last)
+        safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", desc or "page")[:60].strip("_") or "page"
+        try:
+            (self.work / f"timeout-{safe}.png").write_bytes(self.eh.screenshot().png)
+        except Exception:  # noqa: BLE001
+            pass
+        (self.work / f"timeout-{safe}.txt").write_text(last)
         raise StepTimeout(f"page {patterns!r} not matched in {timeout}s ({desc}); ocr={last[:300]!r}")
 
     # ---- input ------------------------------------------------------------------------------
