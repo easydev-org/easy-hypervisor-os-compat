@@ -252,7 +252,7 @@
   "title": "solaris.iso"
  },
  "iso-redox-0.9.0-desktop": {
-  "digest": "sha256:0aac8c8376e32b8259893a2d45e7b926514adcb36b65cc00657c061407e9c4fe",
+  "digest": "sha256:67afaa7acb74259d3497c7de98e847ba16751cd237c9fa88ead16c301f4017de",
   "size": 603985920,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-redox-0.9.0-desktop",
   "tag": "iso-redox-0.9.0-desktop",
