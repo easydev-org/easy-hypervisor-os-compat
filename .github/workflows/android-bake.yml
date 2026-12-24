@@ -107,12 +107,7 @@ jobs:
               python3 scripts/ghcr.py pull "iso-android-waydroid-cloud" "/tmp/wd/debian-cloud.raw"
               python3 scripts/ghcr.py pull "iso-android-waydroid-system" "/tmp/wd/system.zip"
               python3 scripts/ghcr.py pull "iso-android-waydroid-vendor" "/tmp/wd/vendor.zip"
-              python3 - <<'PY'
-              import zipfile
-              for z in ("/tmp/wd/system.zip", "/tmp/wd/vendor.zip"):
-                  with zipfile.ZipFile(z) as f:
-                      f.extractall("/tmp/wd/images")
-              PY
+              python3 -c 'import zipfile; [zipfile.ZipFile(z).extractall("/tmp/wd/images") for z in ("/tmp/wd/system.zip", "/tmp/wd/vendor.zip")]'
               ls -la /tmp/wd /tmp/wd/images
           fi
 
