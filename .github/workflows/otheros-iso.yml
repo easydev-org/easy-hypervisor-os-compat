@@ -82,7 +82,10 @@ jobs:
           import otheros_isos
           s = os.environ["SOURCE"]
           info = otheros_isos.SOURCES[s]
-          tag = info["tag"]
+          # the tags the systems/otheros/* manifests already pull (all currently come from the
+          # easyvm-otheros package, mirrored into this repo): publish under those names so the
+          # manifests stay self-contained.
+          tag = info.get("gen_tag") or info["tag"]
           outdir = pathlib.Path("/tmp/otheros")
           outdir.mkdir(parents=True, exist_ok=True)
           dl = outdir / info["file"]
@@ -91,13 +94,6 @@ jobs:
               if r.returncode == 0:
                   print(f"{tag} already published; skipping")
                   sys.exit(0)
-          # the tags the systems/otheros/* manifests already pull (all currently come from the
-          # easyvm-otheros package, mirrored into this repo): publish under those names so the
-          # manifests stay self-contained.
-          gen = info.get("gen_tag")
-          if gen is None:
-              sys.exit("no gen_tag for " + s)
-          tag = gen
           url = info["url"]
           for attempt in range(1, 9):
               try:

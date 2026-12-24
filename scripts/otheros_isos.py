@@ -27,6 +27,7 @@ SOURCES = {
         "size": 50791474,
         "tag": "iso-otheros-kolibrios", "gen_tag": "iso-kolibrios-0.7.7.0",
         "file": "kolibrios.iso.zst",
+        "zstd_out": "kolibrios-0.7.7.0-9261-g8d5545ae-en_US.iso",
     },
     "ninefront": {
         "url": "https://9front.org/iso/9front-11952.amd64.iso.gz",
