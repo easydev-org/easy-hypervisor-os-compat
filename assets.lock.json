@@ -77,11 +77,11 @@
   "title": "bsd-openbsd-install.raw.zst"
  },
  "disk-hurd-20260314-r2": {
-  "digest": "sha256:3b828668695d1fc3dcec69f59133f34d58ddf76be640f741bb0e6ba35485c211",
-  "size": 4194314240,
-  "source": "ghcr.io/easydev-org/easyvm-otheros:disk-hurd-20260314-r2",
+  "digest": "sha256:568f18ff204a7dae68c53b9d0d1fad171ab4553de20373d087a8316ce26103bd",
+  "size": 4194304000,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-hurd-20260314-r2",
   "tag": "disk-hurd-20260314-r2",
-  "title": "debian-hurd-amd64-20260314.img.tar"
+  "title": "debian-hurd-amd64-20260314.img"
  },
  "disk-illumos": {
   "digest": "sha256:f6954b8016bfbe5bc143eee5d4df01438751902ea544f7047fb9953724106778",
@@ -112,9 +112,9 @@
   "title": "haiku.qcow2"
  },
  "iso-9front-11952": {
-  "digest": "sha256:0e22fa254e9a3ff305f5af01c851eaa66c0166fc5f6e4c49778d512b15550050",
+  "digest": "sha256:1353210c62043e7c5a6185c9bb7f8fe6ddfa1149f2ce5e209d7cc6a54a495a5c",
   "size": 504647680,
-  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-9front-11952",
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-9front-11952",
   "tag": "iso-9front-11952",
   "title": "9front-11952.amd64.iso.tar"
  },
@@ -140,11 +140,11 @@
   "title": "lineage-20.0-20261022-MAINLINE-waydroid_x86_64-vendor.zip"
  },
  "iso-aros-202609": {
-  "digest": "sha256:181d0143e114ecafa953d26c55dc291f926a10d0dd3c28f3352f28b74ca0daa9",
-  "size": 455495680,
-  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-aros-202609",
+  "digest": "sha256:46b94efe84e39cb5854860eb415def21f0244cbd6dbbfa8fb55ac5900de65135",
+  "size": 455487488,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-aros-202609",
   "tag": "iso-aros-202609",
-  "title": "aros-pc-x86_64.iso.tar"
+  "title": "aros-pc-x86_64.iso"
  },
  "iso-blissos-16.9.7": {
   "digest": "sha256:273ecb6217b28d3a293b51a2b3f1d14769801bd75bd2b01ef367a5450937a149",
@@ -195,6 +195,13 @@
   "tag": "iso-bsd-openbsd",
   "title": "openbsd.iso"
  },
+ "iso-haiku-r1beta5": {
+  "digest": "sha256:c3f560dc2b7c56d40ec3bc2cb727ce4949b242c6cae14b5fbc6249d03fdf6ed8",
+  "size": 1477246976,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-haiku-r1beta5",
+  "tag": "iso-haiku-r1beta5",
+  "title": "haiku-r1beta5-x86_64-anyboot.iso"
+ },
  "iso-illumos-omnios": {
   "digest": "sha256:7f2fde9bd458bdf5e85e7bf09db7816bf39d105b969b95f8581059ead075af75",
   "size": 329123840,
@@ -231,9 +238,9 @@
   "title": "tribblix.iso"
  },
  "iso-kolibrios-0.7.7.0": {
-  "digest": "sha256:049128adc730dd5bb84c3b1d882eb6d93c7f06d0599d206a1066a9f66d2e0339",
+  "digest": "sha256:54f153adb3474e9eb64fef78853d8d8f2bdedc161842f321b8f913d04ad04a6f",
   "size": 103772160,
-  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-kolibrios-0.7.7.0",
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-kolibrios-0.7.7.0",
   "tag": "iso-kolibrios-0.7.7.0",
   "title": "kolibrios-0.7.7.0-9261-g8d5545ae-en_US.iso.tar"
  },
@@ -245,9 +252,9 @@
   "title": "solaris.iso"
  },
  "iso-redox-0.9.0-desktop": {
-  "digest": "sha256:e1a43792b42b4e711c8ccdb027917175f54ce0b609c94eebfbfc052b368ee740",
+  "digest": "sha256:0aac8c8376e32b8259893a2d45e7b926514adcb36b65cc00657c061407e9c4fe",
   "size": 603985920,
-  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-redox-0.9.0-desktop",
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-redox-0.9.0-desktop",
   "tag": "iso-redox-0.9.0-desktop",
   "title": "redox_desktop_x86_64_2024-09-07_1225_livedisk.iso.tar"
  },
@@ -259,9 +266,9 @@
   "title": "smartos-20261121T172607Z.iso.tar"
  },
  "iso-toaruos-2.3.2": {
-  "digest": "sha256:fa07ee00b9cb74bc2a88083afc4fded122954d1bdafe983b3499f42cf977a3f0",
+  "digest": "sha256:a87617eb6402ed23bcc099726bffd60ed2108988e9e2d497a0f056f3d1abba19",
   "size": 7485440,
-  "source": "ghcr.io/easydev-org/easyvm-otheros:iso-toaruos-2.3.2",
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-toaruos-2.3.2",
   "tag": "iso-toaruos-2.3.2",
   "title": "image.iso.tar"
  },
