@@ -1,0 +1,44 @@
+# rootfs-baked HardenedBSD 15-stable disk (built from the official disc1 ISO in ehyp; see bake/bsd/hardenedbsd.py).
+# UEFI -> loader.efi -> UFS2 root; getty auto-logs root in on the serial console (gettytab al.115200 /
+# al.Pc), /etc/rc.local prints HBSHELL_READY.  disc1 ships no X11, so the smoke target is the
+# auto-login root shell.
+[artifact]
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-hardenedbsd-install"
+as = "bsd-hardenedbsd-install.blob"
+
+[machine]
+toml = '''
+machine = "q35"
+firmware = "ovmf"
+memory_mib = 4096
+vcpus = 4
+cpu = "skylake-client-v4"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[storage]
+controller = "virtio-blk"
+
+[display]
+device = "stdvga"
+width = 1024
+height = 768
+
+[network]
+device = "virtio-net"
+mac = "52:54:00:56:4d:01"
+[input]
+xhci = false
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+# Auto-login root shell on the serial console: rc.local prints this marker after boot.
+mode = "serial"
+marker = "HBSHELL_READY"
+timeout_sec = 600
+screenshot = true

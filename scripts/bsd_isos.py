@@ -31,6 +31,18 @@ ISOS = {
         "size": 1352255488,
         "mother": "freebsd", "smoke": "serial", "disk_gb": 16,
     },
+    'midnightbsd': {
+        "url": 'https://discovery.midnightbsd.org/ftp/releases/amd64/ISO-IMAGES/4.0.9/MidnightBSD-4.0.9--amd64-disc1.iso',
+        "sha256": '7e0bee661443a0559a02b3c654f5475296616a059d34571e8715cc8fa2c6677b',
+        "size": 1081038848,
+        "mother": "freebsd", "smoke": "serial", "marker": "MBSHELL_READY", "disk_gb": 16,
+    },
+    'hardenedbsd': {
+        "url": 'https://installers.hardenedbsd.org/pub/15-stable/amd64/amd64/installer/LATEST/disc1.iso',
+        "sha256": 'd1e3e0f8c736dcc1925beefdc123b0b599f183c4b59d5c69d282af8f03a1633f',
+        "size": 1348937728,
+        "mother": "freebsd", "smoke": "serial", "marker": "HBSHELL_READY", "disk_gb": 16,
+    },
     'ghostbsd': {
         "url": 'https://download.ghostbsd.org/releases/amd64/26.3.R15.1p6/GhostBSD-26.3.R15.1p6.iso',
         "sha256": '2d1b46e7d0d9339ef04d2ee386783a2431f43eecb873b8f11b7109a43c577f7f',

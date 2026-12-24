@@ -122,6 +122,7 @@ jobs:
           mother=$(cat /tmp/mother.txt)
           disk_gb=$(python3 -c "import sys; sys.path.insert(0,'scripts'); import bsd_isos; print(bsd_isos.ISOS['$d']['disk_gb'])")
           smoke_mode=$(python3 -c "import sys; sys.path.insert(0,'scripts'); import bsd_isos; print(bsd_isos.ISOS['$d']['smoke'])")
+          smoke_marker=$(python3 -c "import sys; sys.path.insert(0,'scripts'); import bsd_isos; print(bsd_isos.ISOS['$d'].get('marker', 'FBSHELL_READY'))")
           # the bake runs as root (mother/guest tools + smoke need /dev/kvm and root paths)
           sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" python3 -u -m "bake.bsd.$d" \
               --iso "/tmp/isos/$d.iso" --mother "/tmp/mothers/$mother.img" \
@@ -132,7 +133,7 @@ jobs:
                   sh scripts/smoke_desktop.sh "$work/disk.raw" "$WORK_DIR/$d-smoke" --timeout-sec 900
           else
               sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" sh scripts/smoke_raw.sh "$work/disk.raw" \
-                  "$WORK_DIR/$d-smoke" --timeout-sec 900 --serial-marker "FBSHELL_READY"
+                  "$WORK_DIR/$d-smoke" --timeout-sec 900 --serial-marker "$smoke_marker"
           fi
           python3 -c "import pathlib; from bake.common import publish_raw_zst; publish_raw_zst(pathlib.Path('$work/disk.raw'), pathlib.Path('$work/disk.raw.zst'))"
           python3 scripts/ghcr.py push "$work/disk.raw.zst" "bsd-$d-install" "bsd-$d-install.raw.zst"
