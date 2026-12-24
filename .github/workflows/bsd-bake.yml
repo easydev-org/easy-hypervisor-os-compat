@@ -23,8 +23,10 @@ permissions:
   contents: read
   packages: write
 
+# ONE VM PER RUNNER: never run two BSD bakes in parallel (each bake boots a mother VM, and a
+# runner allows a single VM at a time). The single concurrency group serializes every dispatch.
 concurrency:
-  group: bsd-bake-${{ inputs.distro || 'all' }}
+  group: bsd-bake
   cancel-in-progress: false
 
 jobs:
@@ -57,7 +59,7 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 1
       matrix:
         distro: ${{ fromJson(needs.plan.outputs.distros) }}
     steps:
