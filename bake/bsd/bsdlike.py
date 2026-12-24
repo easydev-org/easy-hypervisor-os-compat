@@ -112,7 +112,8 @@ def send_slow(serial_in: pathlib.Path, s: str, *, chunk: int = 8, delay: float =
 
 
 def bake(iso: pathlib.Path, mother: pathlib.Path, work: pathlib.Path, ehyp_bin: str,
-         disk_gb: int = 16, name: str = "freebsd", marker: str = "FBSHELL_READY") -> pathlib.Path:
+         disk_gb: int = 16, name: str = "freebsd", marker: str = "FBSHELL_READY",
+         tree_hook=None, rc_conf: str | None = None, vmuser: bool = False) -> pathlib.Path:
     work.mkdir(parents=True, exist_ok=True)
     tree = work / "root"
     if tree.exists():
@@ -132,7 +133,7 @@ def bake(iso: pathlib.Path, mother: pathlib.Path, work: pathlib.Path, ehyp_bin: 
             path.unlink()
         path.write_text(text)
         path.chmod(mode)
-    w("rc.conf", RC_CONF.format(name=name))
+    w("rc.conf", rc_conf if rc_conf is not None else RC_CONF.format(name=name))
     w("rc.local", RC_LOCAL.format(marker=marker), 0o755)
     w("fstab", FSTAB)
     w("ttys", TTYS)
@@ -147,6 +148,34 @@ def bake(iso: pathlib.Path, mother: pathlib.Path, work: pathlib.Path, ehyp_bin: 
         if fb.exists():
             fb.unlink()
     (tree / "boot" / "loader.conf").write_text(LOADER_CONF)
+    if vmuser:
+        # the desktop targets (MidnightBSD) log in as vmuser; the account is added here on the host
+        # because pw(8) inside the mother is not reliable across the FreeBSD family
+        hash_pw = subprocess.run(["openssl", "passwd", "-6", "admin1"], capture_output=True,
+                                 text=True, check=True).stdout.strip()
+        mp = etc / "master.passwd"
+        mp_text = mp.read_text() if mp.exists() else ""
+        if "\nvmuser:" not in "\n" + mp_text:
+            if not mp_text.endswith("\n"):
+                mp_text += "\n"
+            mp_text += f"vmuser:{hash_pw}:1001:1001::0:0:vmuser:/home/vmuser:/bin/sh\n"
+            mp.write_text(mp_text)
+        grp = etc / "group"
+        gr_text = grp.read_text() if grp.exists() else ""
+        if "\nvmuser:" not in "\n" + gr_text:
+            if not gr_text.endswith("\n"):
+                gr_text += "\n"
+            gr_text += "vmuser:*:1001:\n"
+            grp.write_text(gr_text)
+        for root_dir, dirs, files in os.walk(tree / "home" / "vmuser"):
+            os.chown(root_dir, 1001, 1001)
+            for fn in files:
+                try:
+                    os.chown(os.path.join(root_dir, fn), 1001, 1001)
+                except OSError:
+                    pass
+    if tree_hook is not None:
+        tree_hook(tree)
     tarball = work / "rootfs.tar.gz"
     log("packing rootfs.tar.gz")
     subprocess.run(["tar", "-czpf", str(tarball), "-C", str(tree), "."], check=True)
@@ -229,11 +258,19 @@ allow_intx_fallback = true
         if not wait_for(r"\n# |# $", 900):
             raise RuntimeError("FreeBSD mother never reached the shell prompt; serial tail:\n" + text()[-2500:])
         time.sleep(1)
-        send_slow(serial_in, "\n"); time.sleep(2)
-        send_slow(serial_in, "mount -u -w /; mkdir -p /mnt/cd; mount -t cd9660 /dev/cd0 /mnt/cd\n")
-        time.sleep(4)
-        send_slow(serial_in, "sh /mnt/cd/fb_build.sh\n")
-        log(f"building {name} UFS root disk in the mother (rootfs from the CD)")
+        # the first write after the prompt can be lost on a busy host (the serial RX queue is
+        # drained on guest exits and the prompt is a one-shot read); resend until the build starts
+        for attempt in range(1, 6):
+            send_slow(serial_in, "\n"); time.sleep(1)
+            send_slow(serial_in, "mount -u -w /; mkdir -p /mnt/cd; mount -t cd9660 /dev/cd0 /mnt/cd\n")
+            time.sleep(3)
+            send_slow(serial_in, "sh /mnt/cd/fb_build.sh\n")
+            log(f"building {name} UFS root disk in the mother (rootfs from the CD) attempt {attempt}")
+            if wait_for(r"FB_BUILD_START|FB_BUILD_DONE", 40):
+                break
+            log("  no FB_BUILD_START seen, resending")
+        else:
+            raise RuntimeError("serial input never reached the mother shell; serial tail:\n" + text()[-2000:])
         if not wait_for(r"FB_BUILD_DONE", 2400):
             tail = text()[-3000:]
             raise RuntimeError(f"{name} build did not finish:\n{tail}")

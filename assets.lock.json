@@ -1,10 +1,10 @@
 {
  "android-blissos-install": {
-  "digest": "sha256:a3ef846639d92897343136622dcf67962c42442e4eda454a4c03dc77226bf27c",
-  "size": 2171076608,
-  "source": "ghcr.io/easydev-org/easyvm-android:android-blissos-install",
+  "digest": "sha256:6976785792771addad98e54a7198d7f8f59636e855dc5443eb334a1978d5aed7",
+  "size": 2148510098,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:android-blissos-install",
   "tag": "android-blissos-install",
-  "title": "android-blissos-install.qcow2"
+  "title": "android-blissos-install.raw.zst"
  },
  "bsd-bootstrap-freebsd": {
   "digest": "sha256:0c8bdb302476be7f6e1ae700a3f168d038615d127c7334dbcaf166e951f65324",
@@ -40,6 +40,20 @@
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-ghostbsd-install",
   "tag": "bsd-ghostbsd-install",
   "title": "bsd-ghostbsd-install.raw.zst"
+ },
+ "bsd-hardenedbsd-install": {
+  "digest": "sha256:699a5d358144118ef8979bdec089232b36dadcd5b5ea437afe14140af956419a",
+  "size": 1034602056,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-hardenedbsd-install",
+  "tag": "bsd-hardenedbsd-install",
+  "title": "bsd-hardenedbsd-install.raw.zst"
+ },
+ "bsd-midnightbsd-install": {
+  "digest": "sha256:586f9903fa7133ed22684c2becc80af0150553b54b08d78011b9408796936463",
+  "size": 2134441865,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-midnightbsd-install",
+  "tag": "bsd-midnightbsd-install",
+  "title": "bsd-midnightbsd-install.raw.zst"
  },
  "bsd-netbsd-install": {
   "digest": "sha256:f18e914717b25c98fa869f1462960fb6017044c478e9d09ba8799b76637102a1",
@@ -83,6 +97,13 @@
   "tag": "iso-aros-202609",
   "title": "aros-pc-x86_64.iso.tar"
  },
+ "iso-blissos-16.9.7": {
+  "digest": "sha256:273ecb6217b28d3a293b51a2b3f1d14769801bd75bd2b01ef367a5450937a149",
+  "size": 2342522880,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-blissos-16.9.7",
+  "tag": "iso-blissos-16.9.7",
+  "title": "iso-blissos-16.9.7.tar"
+ },
  "iso-bsd-freebsd": {
   "digest": "sha256:fa27646f05a1440fd26ffbb85e06a50bc86e128242a4e9cb7bb3ea76e1aa5fd9",
   "size": 1352255488,
@@ -124,6 +145,13 @@
   "source": "ghcr.io/easydev-org/easyvm-otheros:iso-redox-0.9.0-desktop",
   "tag": "iso-redox-0.9.0-desktop",
   "title": "redox_desktop_x86_64_2024-09-07_1225_livedisk.iso.tar"
+ },
+ "iso-smartos-20261121T172607Z": {
+  "digest": "sha256:9c5fe9301415c1b10cdc22222703cb4683e53f94321955cbc4de8b612655809e",
+  "size": 642519040,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-smartos-20261121T172607Z",
+  "tag": "iso-smartos-20261121T172607Z",
+  "title": "smartos-20261121T172607Z.iso.tar"
  },
  "iso-toaruos-2.3.2": {
   "digest": "sha256:fa07ee00b9cb74bc2a88083afc4fded122954d1bdafe983b3499f42cf977a3f0",

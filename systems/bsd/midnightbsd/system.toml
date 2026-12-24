@@ -1,7 +1,8 @@
-# rootfs-baked MidnightBSD 4.0.9 disk (built from the official disc1 ISO in ehyp; see bake/bsd/midnightbsd.py).
-# UEFI -> loader.efi -> UFS2 root; getty auto-logs root in on the serial console (gettytab al.115200 /
-# al.Pc), firstboot receipt pre-seeded, /etc/rc.local prints MBSHELL_READY.  disc1 ships no X11, so the
-# smoke target is the auto-login root shell.
+# rootfs-baked MidnightBSD 4.0.9 desktop disk (built from the official disc1 ISO + the offline
+# midnightbsd-desktop mports closure in ehyp; see bake/bsd/midnightbsd.py).
+# UEFI -> loader.efi -> UFS2 root; dbus + ConsoleKit + mlogind auto-login vmuser into an Xfce session
+# on stdvga (Xorg scfb on the kernel efifb); firstboot receipt pre-seeded, /etc/rc.local prints
+# MBSHELL_READY on the serial console.
 [artifact]
 ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-midnightbsd-install"
 as = "bsd-midnightbsd-install.blob"
@@ -37,8 +38,11 @@ allow_intx_fallback = true
 '''
 
 [smoke]
-# Auto-login root shell on the serial console: rc.local prints this marker after boot.
-mode = "serial"
-marker = "MBSHELL_READY"
+# Desktop screenshot assertion: mlogind auto-login (vmuser) starts Xfce on the 1024x768 stdvga
+# frame (nonblack=1.0, colorful=0.95, 94 distinct 5-bit colours). Needs stdvga, not virtio-gpu:
+# Xorg uses the scfb driver on the kernel efifb.
+mode = "screen"
 timeout_sec = 600
+screen_min_px = 500000
+screen_min_mean = 30.0
 screenshot = true

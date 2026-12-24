@@ -1,4 +1,7 @@
-# easyvm-android: android-blissos-install (Android 13 x86_64, virtio-gpu vga_compat + CF8).
+# rootfs-baked BlissOS 16.9.7 (Android 13 x86_64) disk (built from the official ISO in ehyp;
+# see bake/android/blissos.py).  UEFI -> GRUB (monolithic BOOTX64.EFI) -> kernel/initrd ->
+# ext4 root with /android-2024-10-11/{kernel,initrd.img,system.img,data}.  The BlissOS initrd
+# runs before the kernel's PCIe ECAM setup, so the virtio-blk disk needs legacy_pci_config = true.
 [artifact]
 ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:android-blissos-install"
 as = "android-blissos-install.blob"
@@ -8,7 +11,8 @@ toml = '''
 machine = "q35"
 firmware = "ovmf"
 memory_mib = 3072
-vcpus = 2
+vcpus = 4
+cpu = "skylake-client-v4"
 legacy_pci_config = true
 work_dir = "{work}"
 serial_log = "{serial_log}"
@@ -33,6 +37,8 @@ allow_intx_fallback = true
 '''
 
 [smoke]
+# Android system UI on the virtio-gpu framebuffer (first boot: the "Select a Home app" chooser,
+# nonblack~0.17, uniq~85).
 mode = "screen"
 screen_min_px = 100000
-timeout_sec = 300
+timeout_sec = 600

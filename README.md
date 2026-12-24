@@ -69,6 +69,23 @@ login via a screenshot smoke (`scripts/smoke_desktop.sh`):
 package must be public and Actions needs `write` access (repo secret `GHCR_TOKEN` PAT is used when
 `github.token` is denied).
 
+
+## Android and illumos bake pipelines
+
+* **BlissOS 16.9.7 (Android 13 x86_64)** — `bake/android/blissos.py` builds the installed layout
+  straight from the ISO (xorriso extracts `/kernel`, `/initrd.img`, `/system.efs`; `fsck.erofs`
+  unpacks the inner ext4 `system.img`; `mke2fs -d` populates `/android-2024-10-11/`; a monolithic
+  GRUB (`grub-mkstandalone`) in the ESP boots it). The machine needs `legacy_pci_config = true`
+  (the Android-x86 initrd discovers the virtio disk before the kernel's PCIe ECAM setup) and
+  `virtio-gpu` with `vga_compat = true`. `bake/android/blissos_smoke.py` boots the disk and checks
+  the Android system UI on the framebuffer; `bake/android/firstboot.py`/`diskconfig.py` are the
+  first-boot configuration helpers. Published as `android-blissos-install`.
+* **illumos family** — `scripts/illumos_isos.py` pins the OpenIndiana GUI, OmniOS, Tribblix,
+  SmartOS and Oracle Solaris 11.4 text ISOs; `bake/illumos/{common,openindiana,omnios,tribblix,smartos}.py`
+  drive each vendor installer under ehyp (OCR page identity, clicks/keys) onto a raw disk.
+  SmartOS is installed unattended from the remastered ISO carrying `/local/answers.json` +
+  `/boot/loader.conf.local` (`bootpool=zones`, `pisource=media`).
+
 ## Known failures / flakiness
 
 Boot failures and the root cause / blocker for each disk are tracked in
@@ -104,7 +121,11 @@ The BSD group is built from the official ISOs with the same three stages as Linu
 | NetBSD 11.1 | NetBSD-11.1-amd64.iso | FFSv2 GPT wedge + `bootx64.efi` | desktop screenshot (Xorg wsfb colour-chart session) | `bsd-netbsd-install` |
 | FreeBSD 15.1 | disc1 ISO | UFS2 GPT + `loader.efi` | serial auto-login root shell (`FBSHELL_READY`) | `bsd-freebsd-install` |
 | GhostBSD 26.3 | ISO `/data/system.img` | ZFS (pool `ghostbsd`, received from the ISO stream) + `loader.efi` | desktop screenshot (MATE) | `bsd-ghostbsd-install` |
+| MidnightBSD 4.0.9 | disc1 ISO + offline `midnightbsd-desktop` mports closure | UFS2 GPT + `loader.efi` + `/usr/local` mports overlay (Xorg/mlogind/Xfce) | desktop screenshot (mlogind autologin → Xfce on stdvga/scfb) | `bsd-midnightbsd-install` |
+| HardenedBSD 15-stable | disc1 ISO | UFS2 GPT + `loader.efi` | serial auto-login root shell (`HBSHELL_READY`) | `bsd-hardenedbsd-install` |
 
-FreeBSD's disc1 carries no X11 packages, so its smoke target is the auto-login root shell (gettytab
-`al.115200`/`al.Pc`); OpenBSD/NetBSD ship X sets in the ISO and GhostBSD bundles MATE, so those three
-assert a real desktop screenshot. MidnightBSD was removed upstream (mport package index 404).
+FreeBSD's and HardenedBSD's disc1 carry no X11 packages, so their smoke target is the auto-login root
+shell (gettytab `al.115200`/`al.Pc`); OpenBSD/NetBSD ship X sets in the ISO, GhostBSD bundles MATE and
+MidnightBSD's desktop comes from the official `mports` package closure downloaded offline at bake
+time (488 packages; `scripts/bsd_mports.py`-style fetch into `/work/bake/mb-local`), so those assert
+a real desktop screenshot.
