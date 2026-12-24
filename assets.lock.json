@@ -49,8 +49,8 @@
   "title": "bsd-ghostbsd-install.raw.zst"
  },
  "bsd-hardenedbsd-install": {
-  "digest": "sha256:699a5d358144118ef8979bdec089232b36dadcd5b5ea437afe14140af956419a",
-  "size": 1034602056,
+  "digest": "sha256:9b62f76f071d47f5c40d5adfa21aaa77c361aa444bdd1e8bef98e8ea61f6e54c",
+  "size": 1034069764,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-hardenedbsd-install",
   "tag": "bsd-hardenedbsd-install",
   "title": "bsd-hardenedbsd-install.raw.zst"
