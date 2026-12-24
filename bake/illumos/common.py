@@ -167,7 +167,14 @@ allow_intx_fallback = true
         if not self.serial.exists():
             return ""
         t = self.serial.read_bytes().replace(b"\x00", b"").decode("utf-8", "replace")
-        return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", t)
+        t = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", t)
+        # the illumos loader redraws its spinner with backspaces: collapse "x\b" pairs
+        while "\b" in t or "\r" in t:
+            t2 = re.sub(r"[^\n]\x08", "", t).replace("\r", "")
+            if t2 == t:
+                break
+            t = t2
+        return t
 
     def wait_serial(self, pattern: str, timeout: float = 300, *, poll: float = 2.0) -> str:
         rx = re.compile(pattern, re.I)

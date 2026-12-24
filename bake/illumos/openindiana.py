@@ -28,10 +28,9 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
     log("booting the OpenIndiana GUI live medium")
     ins.start()
     try:
-        ins.wait_serial(r"Loading unix", 420)
-
-        # 1. the text language menu: 3 (English) + return
-        ins.wait_for(r"chinese.*simplified|to select the language", 240, desc="language menu")
+        # 1. the text language menu: 3 (English) + return  (the loader's serial output is garbled
+        #    by its backspace spinner, so the screen is the reliable witness)
+        ins.wait_for(r"chinese.*simplified|to select the language", 600, desc="language menu")
         ins.type("3", settle=2)
         ins.key("ret", settle=8)
 
