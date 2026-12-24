@@ -143,17 +143,16 @@ echo OBSETUP_DONE
 
 
 def _default_bg_xpm() -> str:
-    """A 16x16, 64-colour XPM so xpmroot paints a colourful root window (uniq>=64 5-bit colours)."""
-    import colorsys
+    """A 16x16, 64-colour XPM so xpmroot paints a colourful root window (64 distinct 5-bit colour cells)."""
     chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-"
-    colors = []
-    for i in range(64):
-        r, g, b = colorsys.hsv_to_rgb(i / 64.0, 0.85, 0.95)
-        colors.append((int(r * 255), int(g * 255), int(b * 255)))
+    # 4x4x4 RGB grid with each channel at 16/80/144/208 -> every cell lands in a different 5-bit bin
+    colors = [(r, g, b) for r in (16, 80, 144, 208) for g in (16, 80, 144, 208)
+              for b in (16, 80, 144, 208)]
     lines = ["/* XPM */", "static char * bg[] = {", '"16 16 64 1",']
     for ch, (r, g, b) in zip(chars, colors):
         lines.append(f'"{ch} c #{r:02x}{g:02x}{b:02x}",')
-    rows = ['"' + "".join(chars[(y * 4 + x) % 64] for x in range(16)) + '"' for y in range(16)]
+    rows = ['"' + "".join(chars[(y * 5 + x * 3 + (x * y) % 7) % 64] for x in range(16)) + '"'
+            for y in range(16)]
     lines.append(",".join(rows) + "};")
     return "\n".join(lines) + "\n"
 
