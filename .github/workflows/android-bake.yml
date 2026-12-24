@@ -1,16 +1,18 @@
 name: android-bake
 
-# Stage 2 of the Android bake pipeline for BlissOS 16.9.7 (Android 13 x86_64):
-#   pull iso-blissos-16.9.7 from GHCR -> bake/android/blissos.py (xorriso + fsck.erofs + mke2fs -d
-#   + grub-mkstandalone, pure host-side) -> bake/android/blissos_smoke.py (boots the disk with
-#   legacy_pci_config + virtio-gpu vga_compat and asserts the Android system UI on the framebuffer)
-#   -> zstd .raw.zst -> publish android-blissos-install.
+# Stage 2 of the Android bake pipeline:
+#   blissos  pull iso-blissos-16.9.7 -> bake.android.blissos (xorriso + fsck.erofs + mke2fs -d
+#            + grub-mkstandalone, pure host-side) -> blissos_smoke.py -> publish android-blissos-install
+#   waydroid pull iso-android-waydroid-{cloud,system,vendor} -> bake.android.waydroid (grow the
+#            Debian 13 cloud raw, chroot apt generic kernel + waydroid/cage, preinstall the
+#            LineageOS images, rewrite ext4 in place) -> waydroid_smoke.py -> publish
+#            android-waydroid-install
 # A disk that fails its smoke is NOT published.
 on:
   workflow_dispatch:
     inputs:
       distro:
-        description: "one android id (blissos); blank = all"
+        description: "one android id (blissos, waydroid); blank = all"
         required: false
         default: ""
       force:
@@ -39,7 +41,7 @@ jobs:
           set -euo pipefail
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json, os
-          ids = ["blissos"]
+          ids = ["blissos", "waydroid"]
           one = os.environ.get("IN_DISTRO", "").strip()
           if one:
               ids = [i for i in ids if i == one]
@@ -88,20 +90,33 @@ jobs:
           bash scripts/fetch-ehyp.sh "$RUNNER_TEMP/ehyp"
           chmod +x "$RUNNER_TEMP/ehyp/ehyp"
 
-      - name: pull the ISO artifact iso-blissos-16.9.7
+      - name: pull the inputs for ${{ matrix.distro }}
         env:
           GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
         run: |
           set -euo pipefail
-          mkdir -p /tmp/isos
-          python3 scripts/ghcr.py pull "iso-blissos-16.9.7" "/tmp/isos/blissos.iso"
-          # the published layer is a plain tar holding the ISO file
-          if tar -tf /tmp/isos/blissos.iso >/dev/null 2>&1; then
-              tar -xf /tmp/isos/blissos.iso -C /tmp/isos && mv /tmp/isos/iso-blissos-16.9.7 /tmp/isos/blissos.iso
+          mkdir -p /tmp/isos /tmp/wd
+          if [ "${{ matrix.distro }}" = "blissos" ]; then
+              python3 scripts/ghcr.py pull "iso-blissos-16.9.7" "/tmp/isos/blissos.iso"
+              # the published layer is a plain tar holding the ISO file
+              if tar -tf /tmp/isos/blissos.iso >/dev/null 2>&1; then
+                  tar -xf /tmp/isos/blissos.iso -C /tmp/isos && mv /tmp/isos/iso-blissos-16.9.7 /tmp/isos/blissos.iso
+              fi
+              ls -la /tmp/isos/blissos.iso
+          else
+              python3 scripts/ghcr.py pull "iso-android-waydroid-cloud" "/tmp/wd/debian-cloud.raw"
+              python3 scripts/ghcr.py pull "iso-android-waydroid-system" "/tmp/wd/system.zip"
+              python3 scripts/ghcr.py pull "iso-android-waydroid-vendor" "/tmp/wd/vendor.zip"
+              python3 - <<'PY'
+              import zipfile
+              for z in ("/tmp/wd/system.zip", "/tmp/wd/vendor.zip"):
+                  with zipfile.ZipFile(z) as f:
+                      f.extractall("/tmp/wd/images")
+              PY
+              ls -la /tmp/wd /tmp/wd/images
           fi
-          ls -la /tmp/isos/blissos.iso
 
-      - name: bake blissos (host-side rootfs -> disk -> framebuffer smoke -> publish)
+      - name: bake ${{ matrix.distro }} (host-side -> disk -> framebuffer smoke -> publish)
         env:
           GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
           EHYP_BIN: ${{ runner.temp }}/ehyp/ehyp
@@ -111,11 +126,20 @@ jobs:
           d="${{ matrix.distro }}"
           work="$WORK_DIR/$d"
           mkdir -p "$work"
-          sudo env "PATH=$PATH" python3 -u -m bake.android.blissos --iso /tmp/isos/blissos.iso \
-              --work "$work" --disk-gb 24
-          test -f "$work/disk.raw"
-          sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" python3 -u -m bake.android.blissos_smoke \
-              --disk "$work/disk.raw" --work "$WORK_DIR/$d-smoke" --ehyp "$EHYP_BIN" --timeout-sec 420
+          if [ "$d" = "blissos" ]; then
+              sudo env "PATH=$PATH" python3 -u -m bake.android.blissos --iso /tmp/isos/blissos.iso \
+                  --work "$work" --disk-gb 24
+              test -f "$work/disk.raw"
+              sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" python3 -u -m bake.android.blissos_smoke \
+                  --disk "$work/disk.raw" --work "$WORK_DIR/$d-smoke" --ehyp "$EHYP_BIN" --timeout-sec 420
+          else
+              sudo env "PATH=$PATH" http_proxy="${{ env.http_proxy }}" https_proxy="${{ env.https_proxy }}" \
+                  python3 -u -m bake.android.waydroid --cloud /tmp/wd/debian-cloud.raw \
+                  --images /tmp/wd/images --work "$work" --disk-gb 16
+              test -f "$work/disk.raw"
+              sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" python3 -u -m bake.android.waydroid_smoke \
+                  --disk "$work/disk.raw" --work "$WORK_DIR/$d-smoke" --ehyp "$EHYP_BIN" --timeout-sec 900
+          fi
           python3 -c "import pathlib; from bake.common import publish_raw_zst; publish_raw_zst(pathlib.Path('$work/disk.raw'), pathlib.Path('$work/disk.raw.zst'))"
           python3 scripts/ghcr.py push "$work/disk.raw.zst" "android-$d-install" "android-$d-install.raw.zst"
           sudo rm -rf "$work" "$WORK_DIR/$d-smoke"

@@ -72,6 +72,12 @@ package must be public and Actions needs `write` access (repo secret `GHCR_TOKEN
 
 ## Android and illumos bake pipelines
 
+1. `android-iso.yml` — download + verify the Waydroid inputs → GHCR `iso-android-waydroid-cloud`,
+   `iso-android-waydroid-system`, `iso-android-waydroid-vendor`.
+2. `android-bake.yml` — pull them → `bake/android/{blissos,waydroid}.py` → framebuffer smoke
+   (`bake/android/{blissos,waydroid}_smoke.py`) → zstd → GHCR `android-<id>-install`.
+3. `smoke.yml` — pull `android-<id>-install` and boot it under ehyp.
+
 * **BlissOS 16.9.7 (Android 13 x86_64)** — `bake/android/blissos.py` builds the installed layout
   straight from the ISO (xorriso extracts `/kernel`, `/initrd.img`, `/system.efs`; `fsck.erofs`
   unpacks the inner ext4 `system.img`; `mke2fs -d` populates `/android-2024-10-11/`; a monolithic
@@ -80,6 +86,16 @@ package must be public and Actions needs `write` access (repo secret `GHCR_TOKEN
   `virtio-gpu` with `vga_compat = true`. `bake/android/blissos_smoke.py` boots the disk and checks
   the Android system UI on the framebuffer; `bake/android/firstboot.py`/`diskconfig.py` are the
   first-boot configuration helpers. Published as `android-blissos-install`.
+* **Waydroid (LineageOS 20 / Android 13 in a Debian 13 container)** — `bake/android/waydroid.py`
+  takes the Debian 13 `genericcloud` raw disk (`scripts/android_isos.py` pins the cloud image plus
+  the LineageOS VANILLA system and MAINLINE vendor zips from the `ota.waydro.id` channel JSONs,
+  published as `iso-android-waydroid-{cloud,system,vendor}`), grows it, chroot-installs Debian's
+  generic kernel (`binder_linux`) + `waydroid` (trixie-backports) + `cage`/`seatd`/`lxc`, bakes the
+  preinstalled images into `/etc/waydroid-extra/images`, writes a first-boot oneshot that runs
+  `waydroid init -f`, forces SwiftShader/CPU rendering and patches the LXC config for cgroup v2, and
+  boots `cage-waydroid.service` (`waydroid show-full-ui` as cage's only client). Published as
+  `android-waydroid-install`; `bake/android/waydroid_smoke.py` asserts the Android system UI on the
+  virtio-gpu framebuffer (`nonblack>=0.50 && colorful>=0.02 && uniq>=64`).
 * **illumos family** — `scripts/illumos_isos.py` pins the OpenIndiana GUI, OmniOS, Tribblix,
   SmartOS and Oracle Solaris 11.4 text ISOs; `bake/illumos/{common,openindiana,omnios,tribblix,smartos}.py`
   drive each vendor installer under ehyp (OCR page identity, clicks/keys) onto a raw disk.

@@ -1,0 +1,129 @@
+name: android-iso
+
+# Stage 1 of the Android bake pipeline for Waydroid (Debian 13 + LineageOS 20 in a container):
+#   download + verify the pinned inputs -> GHCR
+#     iso-android-waydroid-cloud   Debian 13 genericcloud raw disk (generic kernel has binder_linux)
+#     iso-android-waydroid-system  LineageOS 20 VANILLA x86_64 system.img zip
+#     iso-android-waydroid-vendor  LineageOS 20 MAINLINE x86_64 vendor.img zip
+#   The waydroid zips are resolved from the ota.waydro.id channel JSON and verified by the pinned
+#   sha256/size in scripts/android_isos.py.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "one source id (waydroid-cloud, waydroid-system, waydroid-vendor); blank = all"
+        required: false
+        default: ""
+      force:
+        description: "re-download even when the GHCR tag already exists"
+        required: false
+        default: false
+        type: boolean
+  push:
+    paths:
+      - "scripts/android_isos.py"
+      - ".github/workflows/android-iso.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: android-iso-${{ inputs.source || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      sources: ${{ steps.list.outputs.sources }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          sys.path.insert(0, "scripts")
+          import android_isos
+          ids = sorted(android_isos.SOURCES)
+          one = os.environ.get("IN_SOURCE", "").strip()
+          if one:
+              ids = [i for i in ids if i == one]
+          print("sources=" + json.dumps(ids))
+          EOF
+        env:
+          IN_SOURCE: ${{ inputs.source }}
+
+  download:
+    needs: plan
+    if: ${{ needs.plan.outputs.sources != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: ${{ fromJson(needs.plan.outputs.sources) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: download + verify + publish iso-android-${{ matrix.source }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
+          SOURCE: ${{ matrix.source }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys, time, urllib.request
+          sys.path.insert(0, "scripts")
+          import android_isos
+          s = os.environ["SOURCE"]
+          info = android_isos.SOURCES[s]
+          tag = info["tag"]
+          out = pathlib.Path("/tmp/android-isos") / info["file"]
+          out.parent.mkdir(parents=True, exist_ok=True)
+          if os.environ.get("FORCE") != "true":
+              r = subprocess.run([sys.executable, "scripts/ghcr.py", "exists", tag])
+              if r.returncode == 0:
+                  print(f"{tag} already published; skipping")
+                  sys.exit(0)
+          url = info["url"]
+          if info.get("url_is_channel_json"):
+              with urllib.request.urlopen(url, timeout=60) as r:
+                  ch = json.load(r)
+              entry = ch["response"][0]
+              if entry["id"] != info["sha256"] or int(entry["size"]) != info["size"]:
+                  sys.exit(f"channel JSON {url} no longer matches the pinned image: {entry}")
+              url = entry["url"]
+          for attempt in range(1, 9):
+              try:
+                  print(f"fetching {url} (attempt {attempt})", flush=True)
+                  subprocess.run(["curl", "-fSL", "--retry", "5", "--retry-all-errors",
+                                  "--retry-delay", "5", "-C", "-", "-o", str(out), url], check=True)
+                  break
+              except subprocess.CalledProcessError as e:
+                  print("retry:", e, flush=True)
+                  time.sleep(5)
+          else:
+              sys.exit("download failed")
+          got = out.stat().st_size
+          if got != info["size"]:
+              sys.exit(f"size mismatch: got {got}, want {info['size']}")
+          if info.get("sha512"):
+              h = hashlib.sha512()
+              with out.open("rb") as f:
+                  for piece in iter(lambda: f.read(1 << 20), b""):
+                      h.update(piece)
+              if h.hexdigest() != info["sha512"]:
+                  sys.exit("sha512 mismatch")
+          if info.get("sha256"):
+              h = hashlib.sha256()
+              with out.open("rb") as f:
+                  for piece in iter(lambda: f.read(1 << 20), b""):
+                      h.update(piece)
+              if h.hexdigest() != info["sha256"]:
+                  sys.exit("sha256 mismatch")
+          print(f"verified {out.name} ({got} bytes)")
+          subprocess.run([sys.executable, "scripts/ghcr.py", "push", str(out), tag, out.name], check=True)
+          PY

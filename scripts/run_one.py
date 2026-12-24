@@ -123,11 +123,15 @@ def screen_stats(png: pathlib.Path):
     import numpy as np
     im = Image.open(png).convert("RGB")
     a = np.asarray(im)
+    sat = a.max(2) - a.min(2)
+    q = (a // 32).astype(int).reshape(-1, 3)
     return {
         "width": im.size[0], "height": im.size[1],
         "pixels_nonblack": int((a.sum(2) > 30).sum()),
         "mean": round(float(a.mean()), 2),
         "white_frac": round(float((a.min(2) > 220).mean()), 4),
+        "colorful_frac": round(float(((sat > 30) & (a.sum(2) > 60)).mean()), 4),
+        "uniq_colors": int(len(set(map(tuple, q.tolist())))),
     }
 
 
@@ -312,7 +316,11 @@ def main() -> int:
                         max_mean = float(smoke.get("screen_max_mean", 0.0))
                         max_wf = float(smoke.get("screen_max_white_frac", 1.0))
                         max_px = int(smoke.get("screen_max_px", 0))
-                        good = s["pixels_nonblack"] >= min_px and s["mean"] >= min_mean
+                        min_col = float(smoke.get("screen_min_colorful", 0.0))
+                        min_uniq = int(smoke.get("screen_min_uniq", 0))
+                        good = (s["pixels_nonblack"] >= min_px and s["mean"] >= min_mean
+                                and s.get("colorful_frac", 1.0) >= min_col
+                                and s.get("uniq_colors", 1 << 30) >= min_uniq)
                         if max_mean > 0 and s["mean"] > max_mean:
                             good = False
                         if s["white_frac"] > max_wf:

@@ -1,14 +1,19 @@
-# easyvm-linux: waydroid-lineage20 (Debian 13 + Waydroid Android 13, published .raw.zst).
+# Debian 13 + Waydroid (LineageOS 20 / Android 13) disk built offline from the Debian cloud raw
+# image and the preinstalled LineageOS system/vendor images (see bake/android/waydroid.py).
+# The disk boots Debian's generic kernel (binder_linux module), runs `waydroid init -f` once at
+# first boot against /etc/waydroid-extra/images, forces SwiftShader/CPU rendering and starts cage
+# (`cage-waydroid.service`) with `waydroid show-full-ui` as its only client; the frame is the
+# Android system UI on virtio-gpu.
 [artifact]
-ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:waydroid-lineage20"
-as = "waydroid-lineage20.blob"
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:android-waydroid-install"
+as = "android-waydroid-install.blob"
 
 [machine]
 toml = '''
 machine = "q35"
 firmware = "ovmf"
 memory_mib = 4096
-vcpus = 2
+vcpus = 4
 cpu = "skylake-client-v4"
 work_dir = "{work}"
 serial_log = "{serial_log}"
@@ -32,7 +37,11 @@ allow_intx_fallback = true
 '''
 
 [smoke]
-mode = "serial"
-marker = "login:"
-timeout_sec = 300
-screenshot = true
+# Android system UI drawn by cage/waydroid on the framebuffer (measured 1280x800,
+# nonblack=1.000, colorful=0.807, uniq=92 after ~70s; first boot initializes waydroid offline).
+mode = "screen"
+screen_min_px = 500000
+screen_min_mean = 20.0
+screen_min_colorful = 0.02
+screen_min_uniq = 64
+timeout_sec = 600
