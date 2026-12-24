@@ -329,11 +329,11 @@
   "title": "smartos-install.qcow2"
  },
  "tribblix-install": {
-  "digest": "sha256:b1132f1957ceb1dd9a73afca13524c8798bd36a82e45c89c21679941d0d37209",
-  "size": 1341652992,
-  "source": "ghcr.io/easydev-org/easyvm-solaris:tribblix-install",
+  "digest": "sha256:141f61a844c7dfb155bcc73141b012bb3260de51a5e166f3219df392cf5ea5cc",
+  "size": 1234539537,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:tribblix-install",
   "tag": "tribblix-install",
-  "title": "tribblix-install.qcow2"
+  "title": "tribblix-install.raw.zst"
  },
  "waydroid-lineage20": {
   "digest": "sha256:602e42ea5147e7c65a904ece92663646b659d04383afaa30fc16d327542f0904",

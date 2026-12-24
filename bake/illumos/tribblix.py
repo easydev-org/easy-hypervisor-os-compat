@@ -59,7 +59,7 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
         ins.type("cd /root && ./live_install.sh -G c1t0d0 desktop", settle=4)
         ins.key("ret", settle=20)
 
-        ins.wait_for(r"welcome to tribblix", 2400, poll=15, desc="Welcome to Tribblix")
+        ins.wait_for(r"welcome to tribblix|root@tribblix", 3000, poll=20, desc="Welcome to Tribblix")
         time.sleep(10)
         ins.shot("install-done.png")
     finally:
