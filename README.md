@@ -102,6 +102,26 @@ package must be public and Actions needs `write` access (repo secret `GHCR_TOKEN
   SmartOS is installed unattended from the remastered ISO carrying `/local/answers.json` +
   `/boot/loader.conf.local` (`bootpool=zones`, `pisource=media`).
 
+## otheros bake pipeline
+
+`otheros-iso.yml` publishes the non-Linux/Windows/macOS/BSD/Android media from the vendors' own URLs
+into this repository's GHCR under the tags `systems/otheros/*` already pull (`scripts/otheros_isos.py`):
+
+| system | vendor medium | published tag | smoke |
+|---|---|---|---|
+| AROS 202609 | `AROS-202609-pc-x86_64-boot-iso.zip` → `aros-pc-x86_64.iso` | `iso-aros-202609` | screen (640x480 desktop) |
+| KolibriOS 0.7.7.0 | `kolibrios-…-en_US.iso.zst` → ISO | `iso-kolibrios-0.7.7.0` | screen (1024x768 desktop) |
+| 9front 11952 | `9front-11952.amd64.iso.gz` → ISO | `iso-9front-11952` | VGA text (`bootargs`) |
+| ToaruOS 2.3.2 | `image.iso` | `iso-toaruos-2.3.2` | screen (desktop) |
+| Redox 0.9.0 | `…livedisk.iso.zst` → ISO | `iso-redox-0.9.0-desktop` | serial (`redox login:`) |
+| Debian GNU/Hurd 20260314 | `debian-hurd.img.tar.xz` → raw disk | `disk-hurd-20260314-r2` | serial (`login:`, flaky — see issue #1) |
+| Haiku r1beta5 | `haiku-r1beta5-x86_64-anyboot.iso` | `iso-haiku-r1beta5` | (install medium) |
+
+Sculpt OS 26.10's vendor image was replaced in place (the published 42,016,768-byte
+`disk-sculpt-26.10` is already self-contained in this repository), so it is not re-fetched.
+The installed Haiku/ReactOS disks (`haiku-install`, `reactos-install`) are still mirrored from
+`easyvm-otheros` pending their own installer-driven bake.
+
 ## Known failures / flakiness
 
 Boot failures and the root cause / blocker for each disk are tracked in
