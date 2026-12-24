@@ -33,33 +33,33 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
         log("keyboard layout -> US-English")
         ins.key("ret", settle=10)
 
-        ins.wait_for(r"find disks, create rpool, and install omnios", 120, desc="main menu")
+        ins.wait_for(r"find disks.*install omnios|install omnios straight", 120, desc="main menu")
         ins.key("ret", settle=10)
 
-        ins.wait_for(r"select disks for installation", 120, desc="disk page")
+        ins.wait_for(r"select disks|virtio block", 120, desc="disk page")
         # tick the virtio disk with space, then ret; retry until the pool page appears (the TUI
-        # can miss a keystroke sent while the page is still being drawn)
+        # can miss a keystroke sent while the page is still being drawn, and the next page is
+        # blank for a few seconds while it redraws)
         for attempt in range(6):
             log(f"ticking the virtio disk with space (attempt {attempt + 1})")
             ins.key("space", settle=3)
-            ins.key("ret", settle=8)
+            ins.key("ret", settle=6)
             try:
-                ins.wait_for(r"zfs root pool configuration", 15, poll=2, desc="pool page")
+                ins.wait_for(r"root pool|zfs.*pool", 30, poll=3, desc="pool page")
                 break
             except Exception:  # noqa: BLE001
                 continue
         else:
             raise RuntimeError("OmniOS disk page never advanced to the pool page")
+        ins.key("ret", settle=10)  # pool page: Continue
 
+        ins.wait_for(r"hostname", 120, desc="hostname page")
         ins.key("ret", settle=10)
 
-        ins.wait_for(r"enter the system hostname", 120, desc="hostname page")
+        ins.wait_for(r"identify a location|utc", 120, desc="timezone page")
         ins.key("ret", settle=10)
 
-        ins.wait_for(r"please identify a location|utc", 120, desc="timezone page")
-        ins.key("ret", settle=10)
-
-        ins.wait_for(r"is the above information ok", 120, desc="summary page")
+        ins.wait_for(r"above information ok|is the above", 120, desc="summary page")
         log("confirming the summary (starts the write)")
         ins.key("ret", settle=20)
 
