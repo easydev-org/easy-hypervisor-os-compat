@@ -21,11 +21,11 @@
   "title": "bsd-ghostbsd-install.qcow2"
  },
  "bsd-netbsd-install": {
-  "digest": "sha256:3a1bb8798485705be869c8686d3dac4b2de8e42c1fa40019b90b33a2e2e2953d",
-  "size": 536150016,
-  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-netbsd-install",
+  "digest": "",
+  "size": 348023069,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-netbsd-install",
   "tag": "bsd-netbsd-install",
-  "title": "bsd-netbsd-install.qcow2"
+  "title": "bsd-netbsd-install.raw.zst"
  },
  "bsd-openbsd-install": {
   "digest": "",

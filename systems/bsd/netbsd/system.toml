@@ -1,4 +1,6 @@
-# easyvm-bsd: bsd-netbsd-install (qcow2 v3, zstd-compressed clusters; ehyp decodes them).
+# rootfs-baked NetBSD 11.1 desktop disk (built from the official ISO in ehyp; see bake/bsd/netbsd.py).
+# UEFI -> ESP BOOTX64.EFI -> /netbsd on the FFS root (dk1); /etc/rc.local starts Xorg (wsfb on stdvga)
+# and the colour-chart session (xclock/xeyes/xlogo/xcalc + twm).
 [artifact]
 ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-netbsd-install"
 as = "bsd-netbsd-install.blob"
@@ -6,8 +8,8 @@ as = "bsd-netbsd-install.blob"
 [machine]
 toml = '''
 machine = "q35"
-firmware = "bios"
-memory_mib = 2048
+firmware = "ovmf"
+memory_mib = 4096
 vcpus = 4
 cpu = "skylake-client-v4"
 work_dir = "{work}"
@@ -16,29 +18,28 @@ serial_log = "{serial_log}"
 path = "{disk}"
 overlay = false
 [storage]
-# BIOS boot: SeaBIOS has no modern-only (0x1042) virtio-blk driver; the qemu recipe's
-# virtio-blk-pci is transitional. Use the legacy/transitional device.
-controller = "virtio-blk-legacy"
+controller = "virtio-blk"
 
 [display]
 device = "stdvga"
-width = 1920
-height = 1080
+width = 1024
+height = 768
 
 [network]
 device = "virtio-net"
 mac = "52:54:00:56:4d:01"
 [input]
-xhci = true
+xhci = false
 [irq]
 allow_msi = true
 allow_intx_fallback = true
 '''
 
 [smoke]
-# qemu smoke asserts on the VGA screen (OCR), not serial: this guest writes nothing to serial.
-# ehyp's /api/text decodes the VGA text buffer at 0xB8000 (mode 3), which is what BIOS/NetBSD uses.
-mode = "text"
-marker = "login|Welcome to|NetBSD|booting hd0a"
+# Desktop screenshot assertion: the X session fills the 1024x768 stdvga frame with a 32-window
+# colour chart (nonblack~0.84, colorful~0.72, 66 distinct 5-bit colours).
+mode = "screen"
 timeout_sec = 600
+screen_min_px = 500000
+screen_min_mean = 30.0
 screenshot = true
