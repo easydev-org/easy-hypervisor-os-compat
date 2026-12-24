@@ -113,16 +113,21 @@ fi
 
 if [ -f "$CFGP" ]; then
     # 2. force CPU rendering (gralloc=default + egl=swiftshader) in [properties].
-    grep -q '^\[properties\]' "$CFGP" || printf '\n[properties]\n' >> "$CFGP"
-    for kv in "ro.hardware.gralloc=default" "ro.hardware.egl=swiftshader"; do
-        k="${kv%%=*}"
-        if grep -q "^${k}=" "$CFGP"; then
-            sed -i "s#^${k}=.*#${kv}#" "$CFGP"
-        else
-            sed -i "/^#\s*${k}=/d" "$CFGP" 2>/dev/null || true
-            sed -i "/^\[properties\]/a ${kv}" "$CFGP"
-        fi
-    done
+    #    Edited with configparser (not sed) so duplicate/whitespace variants of a key cannot be
+    #    created: waydroid's cfg parser aborts on DuplicateOptionError.
+    python3 - "$CFGP" <<'PY' || true
+import configparser, sys
+p = sys.argv[1]
+cfg = configparser.ConfigParser(interpolation=None)
+cfg.optionxform = str
+cfg.read(p)
+if "properties" not in cfg:
+    cfg["properties"] = {}
+cfg["properties"]["ro.hardware.gralloc"] = "default"
+cfg["properties"]["ro.hardware.egl"] = "swiftshader"
+with open(p, "w") as f:
+    cfg.write(f)
+PY
     # 3. regenerate waydroid_base.prop + LXC config from waydroid.cfg (offline).
     waydroid upgrade -o || true
 fi

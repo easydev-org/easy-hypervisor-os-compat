@@ -7,8 +7,8 @@
   "title": "android-blissos-install.raw.zst"
  },
  "android-waydroid-install": {
-  "digest": "sha256:f179494109dec2ce1520023cb668be6584d1fae7777dc485708ee6a94e70fb06",
-  "size": 1488758504,
+  "digest": "sha256:5f12749371eea5965ff5675cbc5fea253737233e13040a01aad0cbdaa7d53b60",
+  "size": 1486687086,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:android-waydroid-install",
   "tag": "android-waydroid-install",
   "title": "android-waydroid-install.raw.zst"

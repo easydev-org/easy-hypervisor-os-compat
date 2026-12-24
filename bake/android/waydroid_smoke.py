@@ -13,6 +13,7 @@ import argparse
 import io
 import os
 import pathlib
+import subprocess
 import sys
 import time
 
@@ -45,9 +46,16 @@ def main() -> int:
     args = ap.parse_args()
     work = pathlib.Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
+    # First boot runs waydroid init offline and writes /var/lib/waydroid; smoke a SPARSE COPY so the
+    # published disk stays pristine (a fresh disk initializes itself on the user's first boot too).
+    src = pathlib.Path(args.disk)
+    boot_disk = work / "smoke-disk.raw"
+    if boot_disk.exists():
+        boot_disk.unlink()
+    subprocess.run(["cp", "--sparse=always", "--reflink=auto", str(src), str(boot_disk)], check=True)
     eh = Ehyp(binary=args.ehyp, work=work / "ehyp")
-    log(f"waydroid_smoke: boot {args.disk} (virtio-gpu 1920x1080)")
-    eh.start(machine_cfg(work, pathlib.Path(args.disk)))
+    log(f"waydroid_smoke: boot {src} via {boot_disk} (virtio-gpu 1920x1080)")
+    eh.start(machine_cfg(work, boot_disk))
     ok = False
     last = ""
     stable = 0
@@ -90,6 +98,7 @@ def main() -> int:
         return 0
     finally:
         eh.close()
+        boot_disk.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
