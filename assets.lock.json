@@ -49,8 +49,8 @@
   "title": "bsd-netbsd-install.raw.zst"
  },
  "bsd-openbsd-install": {
-  "digest": "sha256:429567812f50eff49783749c3abb22bcf6a950a52685189fe1b4f9bbadad9fed",
-  "size": 771898175,
+  "digest": "sha256:4525412e704159ce04c742dafbd4ad9af6fc39d1d7a2be10ba918751df3e1b3c",
+  "size": 770344702,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-openbsd-install",
   "tag": "bsd-openbsd-install",
   "title": "bsd-openbsd-install.raw.zst"
