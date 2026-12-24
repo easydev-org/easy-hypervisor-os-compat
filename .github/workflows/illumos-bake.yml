@@ -1,0 +1,134 @@
+name: illumos-bake
+
+# Stage 2 of the illumos + Oracle Solaris bake pipeline:
+#   pull iso-illumos-<id> from GHCR -> bake/illumos/<id>.py (vendor installer under ehyp:
+#   OCR + clicks/keys, SATA/AHCI-compatible virtio-blk-legacy disk) -> smoke (OCR login / desktop)
+#   -> zstd .raw.zst -> publish <id>-install.
+# A disk that fails its smoke is NOT published.
+on:
+  workflow_dispatch:
+    inputs:
+      distro:
+        description: "one illumos id (openindiana, omnios, tribblix, smartos, solaris); blank = all"
+        required: false
+        default: ""
+      force:
+        description: "rebuild even if <id>-install was already published by this workflow"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  packages: write
+
+# ONE VM PER RUNNER: serializes every illumos installer run.
+concurrency:
+  group: illumos-bake
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      distros: ${{ steps.list.outputs.distros }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          sys.path.insert(0, "scripts")
+          import illumos_isos
+          ids = sorted(illumos_isos.ISOS)
+          one = os.environ.get("IN_DISTRO", "").strip()
+          if one:
+              ids = [i for i in ids if i == one]
+          print("distros=" + json.dumps(ids))
+          EOF
+        env:
+          IN_DISTRO: ${{ inputs.distro }}
+
+  bake:
+    needs: plan
+    if: ${{ needs.plan.outputs.distros != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        distro: ${{ fromJson(needs.plan.outputs.distros) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: enable /dev/kvm
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+          sudo modprobe kvm_intel 2>/dev/null || sudo modprobe kvm_amd 2>/dev/null || true
+          test -c /dev/kvm
+          sudo chmod 666 /dev/kvm
+
+      - name: apt deps (no qemu)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+              ovmf seabios python3-pil python3-numpy tesseract-ocr zstd \
+              curl ca-certificates >/dev/null
+          ls -l /usr/share/OVMF/OVMF_CODE_4M.fd
+
+      - name: build the static ehyp binary
+        env:
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          bash scripts/fetch-ehyp.sh "$RUNNER_TEMP/ehyp"
+          chmod +x "$RUNNER_TEMP/ehyp/ehyp"
+
+      - name: pull the ISO artifact iso-illumos-${{ matrix.distro }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/isos
+          python3 scripts/ghcr.py pull "iso-illumos-${{ matrix.distro }}" "/tmp/isos/${{ matrix.distro }}.iso"
+
+      - name: bake ${{ matrix.distro }} (drive installer -> disk -> smoke -> publish)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
+          EHYP_BIN: ${{ runner.temp }}/ehyp/ehyp
+          WORK_DIR: ${{ runner.temp }}/bake
+        run: |
+          set -euo pipefail
+          d="${{ matrix.distro }}"
+          work="$WORK_DIR/$d"
+          mkdir -p "$work"
+          disk_gb=$(python3 -c "import sys; sys.path.insert(0,'scripts'); import illumos_isos; print(illumos_isos.ISOS['$d']['disk_gb'])")
+          smoke_mode=$(python3 -c "import sys; sys.path.insert(0,'scripts'); import illumos_isos; print(illumos_isos.ISOS['$d']['smoke'])")
+          smoke_marker=$(python3 -c "import sys; sys.path.insert(0,'scripts'); import illumos_isos; print(illumos_isos.ISOS['$d'].get('marker', 'console login'))")
+          sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" python3 -u -m "bake.illumos.$d" \
+              --iso "/tmp/isos/$d.iso" --work "$work" --ehyp "$EHYP_BIN" --disk-gb "$disk_gb"
+          test -f "$work/disk.raw"
+          if [ "$smoke_mode" = "screen" ]; then
+              sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" sh scripts/smoke_desktop.sh "$work/disk.raw" "$WORK_DIR/$d-smoke" --timeout-sec 900
+          else
+              sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" sh scripts/smoke_raw.sh "$work/disk.raw" \
+                  "$WORK_DIR/$d-smoke" --timeout-sec 900 --ocr-marker "$smoke_marker"
+          fi
+          python3 -c "import pathlib; from bake.common import publish_raw_zst; publish_raw_zst(pathlib.Path('$work/disk.raw'), pathlib.Path('$work/disk.raw.zst'))"
+          python3 scripts/ghcr.py push "$work/disk.raw.zst" "$d-install" "$d-install.raw.zst"
+          sudo rm -rf "$work" "$WORK_DIR/$d-smoke"
+
+      - name: upload the smoke screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: illumos-smoke-${{ matrix.distro }}
+          path: ${{ runner.temp }}/bake/${{ matrix.distro }}-smoke/desktop.png
+          if-no-files-found: ignore
+          retention-days: 14

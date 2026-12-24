@@ -1,0 +1,123 @@
+name: illumos-iso
+
+# Stage 1 of the illumos + Oracle Solaris bake pipeline (mirrors the Linux/BSD 3-stage pipeline):
+#   1. illumos-iso  (this file) download + verify each ISO -> GHCR iso-illumos-<id>
+#   2. illumos-bake              pull ISO from GHCR -> bake/illumos/<id>.py (drive the vendor
+#                                installer under ehyp onto a raw disk) -> smoke -> publish
+#                                <id>-install
+#   3. smoke                     (smoke.yml) pull <id>-install -> boot -> login prompt / desktop
+on:
+  workflow_dispatch:
+    inputs:
+      distro:
+        description: "one illumos id (openindiana, omnios, tribblix, smartos, solaris); blank = all"
+        required: false
+        default: ""
+      force:
+        description: "re-download even when the GHCR tag already exists"
+        required: false
+        default: false
+        type: boolean
+  push:
+    paths:
+      - "scripts/illumos_isos.py"
+      - ".github/workflows/illumos-iso.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: illumos-iso-${{ inputs.distro || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      distros: ${{ steps.list.outputs.distros }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          set -euo pipefail
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          sys.path.insert(0, "scripts")
+          import illumos_isos
+          ids = sorted(illumos_isos.ISOS)
+          one = os.environ.get("IN_DISTRO", "").strip()
+          if one:
+              ids = [i for i in ids if i == one]
+          print("distros=" + json.dumps(ids))
+          EOF
+        env:
+          IN_DISTRO: ${{ inputs.distro }}
+
+  download:
+    needs: plan
+    if: ${{ needs.plan.outputs.distros != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        distro: ${{ fromJson(needs.plan.outputs.distros) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: download + verify + publish iso-illumos-${{ matrix.distro }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
+          DISTRO: ${{ matrix.distro }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, time
+          sys.path.insert(0, "scripts")
+          import illumos_isos
+          d = os.environ["DISTRO"]
+          info = illumos_isos.ISOS[d]
+          tag = f"iso-illumos-{d}"
+          out = pathlib.Path("/tmp/isos") / f"{d}.iso"
+          out.parent.mkdir(parents=True, exist_ok=True)
+          if os.environ.get("FORCE") != "true":
+              r = subprocess.run([sys.executable, "scripts/ghcr.py", "exists", tag])
+              if r.returncode == 0:
+                  print(f"{tag} already published; skipping")
+                  sys.exit(0)
+          url = info["url"]
+          want = info.get("sha256", "")
+          size = info.get("size", 0)
+          for attempt in range(1, 6):
+              try:
+                  print(f"fetching {url} (attempt {attempt})", flush=True)
+                  subprocess.run(["curl", "-fSL", "--retry", "5", "--retry-all-errors",
+                                  "--retry-delay", "5", "-C", "-", "-o", str(out), url], check=True)
+                  break
+              except subprocess.CalledProcessError as e:
+                  print("retry:", e, flush=True)
+                  time.sleep(5)
+          else:
+              sys.exit("download failed")
+          got = out.stat().st_size
+          if size and got != size:
+              sys.exit(f"size mismatch: got {got}, want {size}")
+          if want.startswith("md5:"):
+              h = hashlib.md5()
+              with out.open("rb") as f:
+                  for piece in iter(lambda: f.read(1 << 20), b""):
+                      h.update(piece)
+              if h.hexdigest() != want[4:]:
+                  sys.exit(f"md5 mismatch: {h.hexdigest()} != {want[4:]}")
+          elif want:
+              h = hashlib.sha256()
+              with out.open("rb") as f:
+                  for piece in iter(lambda: f.read(1 << 20), b""):
+                      h.update(piece)
+              if h.hexdigest() != want:
+                  sys.exit(f"sha256 mismatch: {h.hexdigest()} != {want}")
+          print(f"verified {out.name} ({got} bytes)")
+          subprocess.run([sys.executable, "scripts/ghcr.py", "push", str(out), tag, out.name], check=True)
+          PY
