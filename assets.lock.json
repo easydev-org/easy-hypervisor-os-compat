@@ -83,6 +83,34 @@
   "tag": "iso-aros-202609",
   "title": "aros-pc-x86_64.iso.tar"
  },
+ "iso-bsd-freebsd": {
+  "digest": "sha256:fa27646f05a1440fd26ffbb85e06a50bc86e128242a4e9cb7bb3ea76e1aa5fd9",
+  "size": 1352255488,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-bsd-freebsd",
+  "tag": "iso-bsd-freebsd",
+  "title": "freebsd.iso"
+ },
+ "iso-bsd-ghostbsd": {
+  "digest": "sha256:2d1b46e7d0d9339ef04d2ee386783a2431f43eecb873b8f11b7109a43c577f7f",
+  "size": 4122404864,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-bsd-ghostbsd",
+  "tag": "iso-bsd-ghostbsd",
+  "title": "ghostbsd.iso"
+ },
+ "iso-bsd-netbsd": {
+  "digest": "sha256:e1c6e53c19f8f77bb5c9d25ad040c2b81fc5f1d75771e65b5eb50b1807580073",
+  "size": 692914176,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-bsd-netbsd",
+  "tag": "iso-bsd-netbsd",
+  "title": "netbsd.iso"
+ },
+ "iso-bsd-openbsd": {
+  "digest": "sha256:a228d0a1ef558b4d9ec84c698f0d3ffd13cd38c64149487cba0f1ad873be07b2",
+  "size": 811106304,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-bsd-openbsd",
+  "tag": "iso-bsd-openbsd",
+  "title": "openbsd.iso"
+ },
  "iso-kolibrios-0.7.7.0": {
   "digest": "sha256:049128adc730dd5bb84c3b1d882eb6d93c7f06d0599d206a1066a9f66d2e0339",
   "size": 103772160,
