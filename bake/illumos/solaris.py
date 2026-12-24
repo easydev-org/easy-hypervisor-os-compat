@@ -7,6 +7,16 @@ driven from the 1024x768 VGA screen via OCR + key input (see bake/illumos/common
 
     python3 -u -m bake.illumos.solaris --iso /work/iso-illumos/sol-11_4-text-x86.iso \
         --work /work/bake/solaris --ehyp /work/oscompat/bin/ehyp --disk-gb 30
+
+STATUS (2026-12-24, measured on the pod): this ISO does not yet reach its installer under ehyp.
+  * `[input] xhci = true` -> kernel panic in `xhci:xhci_attach` (ehyp's xHCI model vs Solaris 11.4).
+  * `[input] xhci = false` + `virtio-blk-legacy` (or `ahci`) + OVMF: boots the loader, then loops
+    on `WARNING: /pcie@0,0/pci1af4,1100@4: SATA disk device at port 0 does not support LBA` while
+    probing the AHCI SATAPI CD-ROM (Solaris's ata driver asks for LBA info the model rejects).
+  * `virtio-scsi` + `virtio-gpu`: "error: no suitable mode found" (no text console on virtio-gpu).
+  The `iso` is mirrored in this repo as `iso-linux-solaris` (from easyvm) and the historical
+  `disk-solaris` artifact is present; a `solaris-install` disk must wait for an ahci/SATAPI fix in
+  easy-hypervisor (or Solaris booting off a SATA disk model).
 """
 from __future__ import annotations
 
@@ -24,7 +34,7 @@ from scripts.ehypctl import StepTimeout
 def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int = 30) -> pathlib.Path:
     work.mkdir(parents=True, exist_ok=True)
     disk = new_disk(work / "disk.raw", disk_gb)
-    ins = Installer(work, ehyp_bin, iso, disk, memory_mib=4096, vcpus=4)
+    ins = Installer(work, ehyp_bin, iso, disk, memory_mib=4096, vcpus=4, xhci=False)
     log("booting the Oracle Solaris 11.4 text installer")
     ins.start()
     try:

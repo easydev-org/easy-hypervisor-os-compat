@@ -53,9 +53,11 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
             if "applications" in txt and "places" in txt:
                 break
             if "console login" in txt and "user selected: english" in txt:
+                # The GUI live root (a fixed-size ramdisk) can run out of space before lightdm
+                # starts; the installer is NOT reachable then.  Fail loudly with the evidence.
                 raise RuntimeError(
-                    "OpenIndiana live desktop failed to start (lightdm in maintenance; live root "
-                    "filesystem full) - ocr=" + txt[-200:])
+                    "OpenIndiana live desktop did not start (lightdm in maintenance; the live root "
+                    "filesystem is full) - ocr=" + txt[-200:])
             time.sleep(10)
         else:
             raise StepTimeout("live MATE desktop never appeared")
