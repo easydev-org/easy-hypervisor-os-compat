@@ -37,11 +37,20 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
         ins.key("ret", settle=10)
 
         ins.wait_for(r"select disks for installation", 120, desc="disk page")
-        log("ticking the virtio disk with space")
-        ins.key("space", settle=4)
-        ins.key("ret", settle=10)
+        # tick the virtio disk with space, then ret; retry until the pool page appears (the TUI
+        # can miss a keystroke sent while the page is still being drawn)
+        for attempt in range(6):
+            log(f"ticking the virtio disk with space (attempt {attempt + 1})")
+            ins.key("space", settle=3)
+            ins.key("ret", settle=8)
+            try:
+                ins.wait_for(r"zfs root pool configuration", 15, poll=2, desc="pool page")
+                break
+            except Exception:  # noqa: BLE001
+                continue
+        else:
+            raise RuntimeError("OmniOS disk page never advanced to the pool page")
 
-        ins.wait_for(r"zfs root pool configuration", 120, desc="pool page")
         ins.key("ret", settle=10)
 
         ins.wait_for(r"enter the system hostname", 120, desc="hostname page")

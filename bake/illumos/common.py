@@ -147,6 +147,10 @@ allow_intx_fallback = true
         time.sleep(settle)
 
     def key(self, k: str, settle: float = 0.4):
+        # keyboard input on the text/VGA console can be dropped while the page is still redrawing:
+        # send twice with a small gap
+        self.eh.key(k)
+        time.sleep(0.25)
         self.eh.key(k)
         time.sleep(settle)
 
