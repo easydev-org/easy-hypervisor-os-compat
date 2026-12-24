@@ -6,29 +6,50 @@
   "tag": "android-blissos-install",
   "title": "android-blissos-install.qcow2"
  },
+ "bsd-bootstrap-freebsd": {
+  "digest": "sha256:0c8bdb302476be7f6e1ae700a3f168d038615d127c7334dbcaf166e951f65324",
+  "size": 182343808,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-bootstrap-freebsd",
+  "tag": "bsd-bootstrap-freebsd",
+  "title": "mother-freebsd.img.zst"
+ },
+ "bsd-bootstrap-netbsd": {
+  "digest": "sha256:31d0b6fc22c078aefb243113c7327befb7c9ded95045eea28f2182660c4c71c4",
+  "size": 94051069,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-bootstrap-netbsd",
+  "tag": "bsd-bootstrap-netbsd",
+  "title": "mother-netbsd.img.zst"
+ },
+ "bsd-bootstrap-openbsd": {
+  "digest": "sha256:264ad5371dfdaf5dabf036228f0b9d8035f24d91c0a0bc3302f5c627880a8176",
+  "size": 522412406,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-bootstrap-openbsd",
+  "tag": "bsd-bootstrap-openbsd",
+  "title": "mother-openbsd.img.zst"
+ },
  "bsd-freebsd-install": {
-  "digest": "",
+  "digest": "sha256:8a9346ed037c8d6c7955580ff02fded6cb87c107debbd0ed224c5795dcc3f1a9",
   "size": 188957399,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-freebsd-install",
   "tag": "bsd-freebsd-install",
   "title": "bsd-freebsd-install.raw.zst"
  },
  "bsd-ghostbsd-install": {
-  "digest": "",
+  "digest": "sha256:9ed7173fc3f74cea2e0b4d606f3df83bfd426b7424cd69e86ff55d4aa3e91f73",
   "size": 2987003497,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-ghostbsd-install",
   "tag": "bsd-ghostbsd-install",
   "title": "bsd-ghostbsd-install.raw.zst"
  },
  "bsd-netbsd-install": {
-  "digest": "",
+  "digest": "sha256:d52d85c0be72b89613369e07ffec4a8d2429e65d7035b900b724b4cd9b5235eb",
   "size": 348023069,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-netbsd-install",
   "tag": "bsd-netbsd-install",
   "title": "bsd-netbsd-install.raw.zst"
  },
  "bsd-openbsd-install": {
-  "digest": "",
+  "digest": "sha256:429567812f50eff49783749c3abb22bcf6a950a52685189fe1b4f9bbadad9fed",
   "size": 771898175,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-openbsd-install",
   "tag": "bsd-openbsd-install",

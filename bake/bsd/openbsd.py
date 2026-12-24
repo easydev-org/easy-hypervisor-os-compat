@@ -142,6 +142,22 @@ echo OBSETUP_DONE
 '''
 
 
+def _default_bg_xpm() -> str:
+    """A 16x16, 64-colour XPM so xpmroot paints a colourful root window (uniq>=64 5-bit colours)."""
+    import colorsys
+    chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-"
+    colors = []
+    for i in range(64):
+        r, g, b = colorsys.hsv_to_rgb(i / 64.0, 0.85, 0.95)
+        colors.append((int(r * 255), int(g * 255), int(b * 255)))
+    lines = ["/* XPM */", "static char * bg[] = {", '"16 16 64 1",']
+    for ch, (r, g, b) in zip(chars, colors):
+        lines.append(f'"{ch} c #{r:02x}{g:02x}{b:02x}",')
+    rows = ['"' + "".join(chars[(y * 4 + x) % 64] for x in range(16)) + '"' for y in range(16)]
+    lines.append(",".join(rows) + "};")
+    return "\n".join(lines) + "\n"
+
+
 def send_slow(serial_in: pathlib.Path, s: str, *, chunk: int = 8, delay: float = 0.15) -> None:
     b = s.encode()
     for i in range(0, len(b), chunk):
@@ -193,9 +209,11 @@ def bake(iso: pathlib.Path, mother: pathlib.Path, work: pathlib.Path, ehyp_bin: 
         g += "vmuser:*:1000:\n"
         g = g.replace("wheel:*:0:root", "wheel:*:0:root,vmuser")
         grp.write_text(g)
-    bg = bg_xpm if bg_xpm else (work / "bg.xpm")
-    if bg.exists():
-        shutil.copy2(bg, cddir / "bg.xpm")
+    if bg_xpm and bg_xpm.exists():
+        shutil.copy2(bg_xpm, cddir / "bg.xpm")
+    else:
+        (cddir / "bg.xpm").write_text(_default_bg_xpm())
+        log("generated the default 64-colour bg.xpm")
     (cddir / "ob_build.sh").write_text(OB_BUILD)
     (cddir / "obsetup.sh").write_text(OBSETUP.replace("__HASH__", BCRYPT_ADMIN1))
     for f in ("ob_build.sh", "obsetup.sh"):

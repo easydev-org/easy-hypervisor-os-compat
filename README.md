@@ -84,3 +84,27 @@ Boot failures and the root cause / blocker for each disk are tracked in
 * `windows-tiny11`, `windows-server2025`, macOS 15/26 and the long Linux install disks can take
   several minutes to reach their marker; the per-system `timeout_sec` in `system.toml` is set for the
   slow end.
+
+## BSD bake pipeline
+
+The BSD group is built from the official ISOs with the same three stages as Linux:
+
+1. `bsd-iso.yml` — download + sha256-verify each BSD ISO → GHCR `iso-bsd-<id>`; the ChrootOS mother
+   appliances (`bake/bsd/` driver) are mirrored as `bsd-bootstrap-openbsd|netbsd|freebsd`.
+2. `bsd-bake.yml` — pull `iso-bsd-<id>` + its mother → `bake/bsd/<id>.py`: boot the mother under ehyp
+   with the target disk as a second virtio-blk disk and a data CD carrying the ISO's sets; inside the
+   guest use the BSD's native tools (`fdisk/disklabel/newfs/installboot` for OpenBSD,
+   `gpt/newfs/tar` + `bootx64.efi` for NetBSD, `gpart/newfs/tar/loader.efi` for FreeBSD,
+   `gpart/zpool+zfs recv` for GhostBSD) → smoke → zstd → GHCR `bsd-<id>-install`.
+3. `smoke.yml` (or `scripts/run_one.py`) — pull `bsd-<id>-install` and boot it under ehyp.
+
+| system | ISO | root FS | smoke | disk |
+|---|---|---|---|---|
+| OpenBSD 7.8 | install78.iso | FFS + disklabel + `installboot` | desktop screenshot (xenodm autologin + colourful XPM root) | `bsd-openbsd-install` |
+| NetBSD 11.1 | NetBSD-11.1-amd64.iso | FFSv2 GPT wedge + `bootx64.efi` | desktop screenshot (Xorg wsfb colour-chart session) | `bsd-netbsd-install` |
+| FreeBSD 15.1 | disc1 ISO | UFS2 GPT + `loader.efi` | serial auto-login root shell (`FBSHELL_READY`) | `bsd-freebsd-install` |
+| GhostBSD 26.3 | ISO `/data/system.img` | ZFS (pool `ghostbsd`, received from the ISO stream) + `loader.efi` | desktop screenshot (MATE) | `bsd-ghostbsd-install` |
+
+FreeBSD's disc1 carries no X11 packages, so its smoke target is the auto-login root shell (gettytab
+`al.115200`/`al.Pc`); OpenBSD/NetBSD ship X sets in the ISO and GhostBSD bundles MATE, so those three
+assert a real desktop screenshot. MidnightBSD was removed upstream (mport package index 404).

@@ -234,6 +234,24 @@ echo NBSETUP_DONE
 '''
 
 
+def _default_bg_png(work: pathlib.Path) -> pathlib.Path:
+    """A 64x64 rainbow gradient PNG so xsetwallpaper paints a colourful root window."""
+    from PIL import Image
+    import colorsys
+    W = H = 64
+    im = Image.new("RGB", (W, H))
+    px = im.load()
+    for y in range(H):
+        for x in range(W):
+            h = ((x / W) + (y / H) * 0.3) % 1.0
+            v = 0.55 + 0.4 * ((x + y) % 16) / 15.0
+            r, g, b = colorsys.hsv_to_rgb(h, 0.85, v)
+            px[x, y] = (int(r * 255), int(g * 255), int(b * 255))
+    out = work / "bg.png"
+    im.save(out)
+    return out
+
+
 def send_slow(serial_in: pathlib.Path, s: str, *, chunk: int = 8, delay: float = 0.12) -> None:
     b = s.encode()
     for i in range(0, len(b), chunk):
@@ -291,9 +309,12 @@ def bake(iso: pathlib.Path, mother: pathlib.Path, work: pathlib.Path, ehyp_bin: 
     pp = [("vmuser:x:1000:1000::0:0:vmuser:/home/vmuser:/bin/sh" if False else l) for l in pp]
     pp.append("vmuser:x:1000:1000::0:0:vmuser:/home/vmuser:/bin/sh")
     (cddir / "passwd").write_text("\n".join(pp) + "\n")
-    bg = bg_png if bg_png else (work / "bg.png")
-    if bg.exists():
-        shutil.copy2(bg, cddir / "bg.png")
+    if bg_png and bg_png.exists():
+        shutil.copy2(bg_png, cddir / "bg.png")
+    else:
+        _default_bg_png(work)
+        shutil.copy2(work / "bg.png", cddir / "bg.png")
+        log("generated the default bg.png")
     (cddir / "nb_build.sh").write_text(NB_BUILD)
     (cddir / "nbsetup.sh").write_text(NBSETUP.replace("__HASH__", "$2a$10$h3VCwshTWT6zf5FFZb0Vd.QSTWzvkRm92xLooNJ/U4EI88nT7lUwe"))
     for f in ("nb_build.sh", "nbsetup.sh"):
