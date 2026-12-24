@@ -28,22 +28,22 @@
   "title": "mother-openbsd.img.zst"
  },
  "bsd-freebsd-install": {
-  "digest": "sha256:8a9346ed037c8d6c7955580ff02fded6cb87c107debbd0ed224c5795dcc3f1a9",
-  "size": 188957399,
+  "digest": "sha256:06f51641b435ae4bb3ce4d46da93371249b5a005b69d64bb0b8fbcecb5c9d77a",
+  "size": 189889232,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-freebsd-install",
   "tag": "bsd-freebsd-install",
   "title": "bsd-freebsd-install.raw.zst"
  },
  "bsd-ghostbsd-install": {
-  "digest": "sha256:9ed7173fc3f74cea2e0b4d606f3df83bfd426b7424cd69e86ff55d4aa3e91f73",
-  "size": 2987003497,
+  "digest": "sha256:ccd292650cf4a089a32806883b3dc505205b762725170ac158698f44c135b48e",
+  "size": 2982157082,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-ghostbsd-install",
   "tag": "bsd-ghostbsd-install",
   "title": "bsd-ghostbsd-install.raw.zst"
  },
  "bsd-netbsd-install": {
-  "digest": "sha256:d52d85c0be72b89613369e07ffec4a8d2429e65d7035b900b724b4cd9b5235eb",
-  "size": 348023069,
+  "digest": "sha256:f18e914717b25c98fa869f1462960fb6017044c478e9d09ba8799b76637102a1",
+  "size": 348121678,
   "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-netbsd-install",
   "tag": "bsd-netbsd-install",
   "title": "bsd-netbsd-install.raw.zst"
