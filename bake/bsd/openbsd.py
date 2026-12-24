@@ -284,8 +284,8 @@ allow_intx_fallback = true
         return False
 
     try:
-        if not wait_for(r"Enter pathname of shell", 180):
-            raise RuntimeError("mother never reached the single-user shell prompt")
+        if not wait_for(r"Enter pathname of shell", 420):
+            raise RuntimeError("mother never reached the single-user shell prompt; serial tail:\n" + text()[-2500:])
         time.sleep(1)
         send_slow(serial_in, "\n"); time.sleep(2)
         send_slow(serial_in, "mount -u -w /dev/sd0a /\n"); time.sleep(3)
@@ -293,7 +293,7 @@ allow_intx_fallback = true
         send_slow(serial_in, "mount -t cd9660 /dev/cd0a /mnt/cd\n"); time.sleep(3)
         send_slow(serial_in, "sh /mnt/cd/ob_build.sh\n")
         log("building OpenBSD root disk in the mother (sets from the CD)")
-        if not wait_for(r"OB_BUILD_DONE", 1500):
+        if not wait_for(r"OB_BUILD_DONE", 2400):
             tail = text()[-2500:]
             raise RuntimeError(f"OpenBSD build did not finish:\n{tail}")
         log("OpenBSD build completed")

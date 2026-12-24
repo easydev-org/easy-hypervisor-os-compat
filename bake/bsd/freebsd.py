@@ -224,15 +224,15 @@ allow_intx_fallback = true
         return False
 
     try:
-        if not wait_for(r"\n# |# $", 180):
-            raise RuntimeError("FreeBSD mother never reached the shell prompt")
+        if not wait_for(r"\n# |# $", 420):
+            raise RuntimeError("FreeBSD mother never reached the shell prompt; serial tail:\n" + text()[-2500:])
         time.sleep(1)
         send_slow(serial_in, "\n"); time.sleep(2)
         send_slow(serial_in, "mount -u -w /; mkdir -p /mnt/cd; mount -t cd9660 /dev/cd0 /mnt/cd\n")
         time.sleep(4)
         send_slow(serial_in, "sh /mnt/cd/fb_build.sh\n")
         log("building FreeBSD UFS root disk in the mother (rootfs from the CD)")
-        if not wait_for(r"FB_BUILD_DONE", 1800):
+        if not wait_for(r"FB_BUILD_DONE", 2400):
             tail = text()[-3000:]
             raise RuntimeError(f"FreeBSD build did not finish:\n{tail}")
         log("FreeBSD build completed")
