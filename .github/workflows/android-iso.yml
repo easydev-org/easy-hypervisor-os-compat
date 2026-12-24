@@ -29,7 +29,7 @@ permissions:
   packages: write
 
 concurrency:
-  group: android-iso-${{ inputs.source || 'all' }}
+  group: android-iso
   cancel-in-progress: false
 
 jobs:
@@ -62,7 +62,7 @@ jobs:
     timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 1
       matrix:
         source: ${{ fromJson(needs.plan.outputs.sources) }}
     steps:

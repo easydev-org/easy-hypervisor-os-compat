@@ -20,8 +20,15 @@ if ! command -v cargo >/dev/null 2>&1; then
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal >/dev/null
   export PATH="$HOME/.cargo/bin:$PATH"
 fi
-if ! command -v protoc >/dev/null 2>&1; then
-  sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends protobuf-compiler build-essential >/dev/null
+# build-static.sh compiles OpenH264/Opus for x86_64-unknown-linux-musl with musl-gcc/musl-cxx.sh,
+# which needs musl-tools (x86_64-linux-musl-gcc) and nasm, plus protoc for the protobuf crates.
+need=""
+for t in protoc x86_64-linux-musl-gcc nasm gcc g++; do
+  command -v "$t" >/dev/null 2>&1 || need="$need $t"
+done
+if [ -n "$need" ]; then
+  sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends \
+      protobuf-compiler build-essential pkg-config musl-tools nasm >/dev/null
 fi
 ( cd "$OUT/src" && sh scripts/build-static.sh )
 cp "$OUT/src/dist/ehyp" "$OUT/ehyp"; chmod +x "$OUT/ehyp"; echo "$OUT/ehyp"
