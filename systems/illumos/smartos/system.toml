@@ -16,7 +16,7 @@ serial_log = "{serial_log}"
 path = "{disk}"
 overlay = false
 [storage]
-controller = "virtio-blk"
+controller = "virtio-blk-legacy"
 [display]
 device = "stdvga"
 width = 1024

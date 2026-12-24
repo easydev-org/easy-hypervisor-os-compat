@@ -301,11 +301,11 @@
   "title": "disk.raw.zst"
  },
  "omnios-install": {
-  "digest": "sha256:3a6e62e9abc9652be92e9cbd823e11ab6fac653cbbc3b2e094e09c2bc1ec2f2a",
-  "size": 693174272,
-  "source": "ghcr.io/easydev-org/easyvm-solaris:omnios-install",
+  "digest": "sha256:6c8b0af5678716a3e977a97d6d5422dabd2231a4e24052a2325812c9a9445b34",
+  "size": 652355289,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:omnios-install",
   "tag": "omnios-install",
-  "title": "omnios-install.qcow2"
+  "title": "omnios-install.raw.zst"
  },
  "openindiana-install": {
   "digest": "sha256:6e351cdf51f487eb9a66dc3d5c75ce175616fcc018669668175a95e2815a92aa",
