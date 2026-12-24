@@ -76,6 +76,27 @@
   "tag": "disk-hurd-20260314-r2",
   "title": "debian-hurd-amd64-20260314.img.tar"
  },
+ "disk-illumos": {
+  "digest": "sha256:f6954b8016bfbe5bc143eee5d4df01438751902ea544f7047fb9953724106778",
+  "size": 51968772,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-illumos",
+  "tag": "disk-illumos",
+  "title": "illumos.raw.zst"
+ },
+ "disk-sculpt-26.10": {
+  "digest": "sha256:f72cab142bed79aa21218d69fe1bd37aefa51e086788f3510855cd5064396da2",
+  "size": 42024960,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-sculpt-26.10",
+  "tag": "disk-sculpt-26.10",
+  "title": "sculpt-26-10.img.tar"
+ },
+ "disk-solaris": {
+  "digest": "sha256:6a03c50a23c46f6555f1b00d37402bdfdabe7542c6ed06770c025b25fbe23ebe",
+  "size": 106630746,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:disk-solaris",
+  "tag": "disk-solaris",
+  "title": "solaris.raw.zst"
+ },
  "haiku-install": {
   "digest": "sha256:3ebc2d7c92ad522fd7550e08d693e24b655f3af3c4587f96a2654734f6b4e846",
   "size": 748683264,
@@ -118,6 +139,20 @@
   "tag": "iso-bsd-ghostbsd",
   "title": "ghostbsd.iso"
  },
+ "iso-bsd-hardenedbsd": {
+  "digest": "sha256:220f77c564eaada9dd22ed13148de14e4717be4ba851b64751d15131463d77c2",
+  "size": 1348937728,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-bsd-hardenedbsd",
+  "tag": "iso-bsd-hardenedbsd",
+  "title": "hardenedbsd.iso"
+ },
+ "iso-bsd-midnightbsd": {
+  "digest": "sha256:9b3a4109e31158788815512e6d58a105f8ac0792e5218f3b9d57a1ab20eda0ab",
+  "size": 1081038848,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-bsd-midnightbsd",
+  "tag": "iso-bsd-midnightbsd",
+  "title": "midnightbsd.iso"
+ },
  "iso-bsd-netbsd": {
   "digest": "sha256:e1c6e53c19f8f77bb5c9d25ad040c2b81fc5f1d75771e65b5eb50b1807580073",
   "size": 692914176,
@@ -132,12 +167,54 @@
   "tag": "iso-bsd-openbsd",
   "title": "openbsd.iso"
  },
+ "iso-illumos-omnios": {
+  "digest": "sha256:7f2fde9bd458bdf5e85e7bf09db7816bf39d105b969b95f8581059ead075af75",
+  "size": 329123840,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-illumos-omnios",
+  "tag": "iso-illumos-omnios",
+  "title": "omnios.iso"
+ },
+ "iso-illumos-openindiana": {
+  "digest": "sha256:e74b58550c92778b8181a3333853385e5b3fdf2bc1b156c802391f69385e3842",
+  "size": 2654926848,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-illumos-openindiana",
+  "tag": "iso-illumos-openindiana",
+  "title": "openindiana.iso"
+ },
+ "iso-illumos-smartos": {
+  "digest": "sha256:c3ea10480d0e3a1febf64c7e145e2f6628a37f0e98769185e9b5d3829c3c9593",
+  "size": 642430976,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-illumos-smartos",
+  "tag": "iso-illumos-smartos",
+  "title": "smartos.iso"
+ },
+ "iso-illumos-solaris": {
+  "digest": "sha256:774f01d3da3870540bbb1757727c191cb6687adc4f20fc24ecf66255b440a75e",
+  "size": 741826560,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-illumos-solaris",
+  "tag": "iso-illumos-solaris",
+  "title": "solaris.iso"
+ },
+ "iso-illumos-tribblix": {
+  "digest": "sha256:19767d129d2f030a930d18a59c589233cd0e200f166bde866c7109b2d4f2316b",
+  "size": 1396197376,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-illumos-tribblix",
+  "tag": "iso-illumos-tribblix",
+  "title": "tribblix.iso"
+ },
  "iso-kolibrios-0.7.7.0": {
   "digest": "sha256:049128adc730dd5bb84c3b1d882eb6d93c7f06d0599d206a1066a9f66d2e0339",
   "size": 103772160,
   "source": "ghcr.io/easydev-org/easyvm-otheros:iso-kolibrios-0.7.7.0",
   "tag": "iso-kolibrios-0.7.7.0",
   "title": "kolibrios-0.7.7.0-9261-g8d5545ae-en_US.iso.tar"
+ },
+ "iso-linux-solaris": {
+  "digest": "sha256:8551c375f0f158b6743f8a3141346a09029ab6f065f53c5a9d36e3b4cad39590",
+  "size": 741826560,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:iso-linux-solaris",
+  "tag": "iso-linux-solaris",
+  "title": "solaris.iso"
  },
  "iso-redox-0.9.0-desktop": {
   "digest": "sha256:e1a43792b42b4e711c8ccdb027917175f54ce0b609c94eebfbfc052b368ee740",
