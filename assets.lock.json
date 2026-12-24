@@ -14,11 +14,11 @@
   "title": "bsd-freebsd-install.qcow2"
  },
  "bsd-ghostbsd-install": {
-  "digest": "sha256:b580f671142a7586c65191ec66861908d98b467555e9fd944a0f86b8c16e7e2f",
-  "size": 2606956544,
-  "source": "ghcr.io/easydev-org/easyvm-bsd:bsd-ghostbsd-install",
+  "digest": "",
+  "size": 2987003497,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-ghostbsd-install",
   "tag": "bsd-ghostbsd-install",
-  "title": "bsd-ghostbsd-install.qcow2"
+  "title": "bsd-ghostbsd-install.raw.zst"
  },
  "bsd-netbsd-install": {
   "digest": "",

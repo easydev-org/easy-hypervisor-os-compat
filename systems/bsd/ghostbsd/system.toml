@@ -1,4 +1,5 @@
-# easyvm-bsd: bsd-ghostbsd-install (qcow2 v3, zstd-compressed clusters; ehyp decodes them).
+# rootfs-baked GhostBSD 26.3 desktop disk (ZFS root received from the official ISO's /data/system.img;
+# see bake/bsd/ghostbsd.py). UEFI -> loader.efi -> zfs:ghostbsd -> MATE desktop (lightdm autologin).
 [artifact]
 ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:bsd-ghostbsd-install"
 as = "bsd-ghostbsd-install.blob"
@@ -7,7 +8,7 @@ as = "bsd-ghostbsd-install.blob"
 toml = '''
 machine = "q35"
 firmware = "ovmf"
-memory_mib = 8192
+memory_mib = 4096
 vcpus = 4
 cpu = "skylake-client-v4"
 work_dir = "{work}"
@@ -19,9 +20,9 @@ overlay = false
 controller = "virtio-blk"
 
 [display]
-device = "virtio-gpu"
-width = 1920
-height = 1080
+device = "stdvga"
+width = 1024
+height = 768
 
 [network]
 device = "virtio-net"
@@ -34,7 +35,10 @@ allow_intx_fallback = true
 '''
 
 [smoke]
-mode = "serial"
-marker = "BdsDxe: starting"
+# Desktop screenshot assertion: GhostBSD MATE session (mountain wallpaper + panel) on the 1024x768
+# stdvga screen: nonblack~0.90, colorful~0.51, 77 distinct 5-bit colours.
+mode = "screen"
 timeout_sec = 600
+screen_min_px = 500000
+screen_min_mean = 30.0
 screenshot = true
