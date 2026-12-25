@@ -11,7 +11,10 @@ toml = '''
 machine = "q35"
 firmware = "ovmf"
 memory_mib = 3072
-vcpus = 4
+# 2 vCPUs: BlissOS's 6.1 xanmod kernel soft-locks with 4 vCPUs (rcu_preempt stalled on CPU#3,
+# "rcu_preempt kthread starved") under both the skylake and x86-64-v3 CPU models; 2 vCPUs
+# reaches the Android home chooser in ~70s.
+vcpus = 2
 cpu = "x86-64-v3"
 legacy_pci_config = true
 work_dir = "{work}"
