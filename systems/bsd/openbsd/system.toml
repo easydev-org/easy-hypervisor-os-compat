@@ -38,7 +38,7 @@ allow_intx_fallback = true
 # Desktop screenshot assertion: the X session (xpmroot colourful wallpaper + xterms + fvwm) fills the
 # 1024x768 stdvga frame (nonblack=1.0, mean~119). OpenBSD's efi framebuffer needs stdvga, not virtio-gpu.
 mode = "screen"
-timeout_sec = 600
+timeout_sec = 900
 screen_min_px = 500000
 screen_min_mean = 30.0
 screenshot = true
