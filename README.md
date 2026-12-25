@@ -127,12 +127,14 @@ The installed Haiku/ReactOS disks (`haiku-install`, `reactos-install`) are still
 Boot failures and the root cause / blocker for each disk are tracked in
 [issue #1 "Published-disk smoke failures under ehyp"](https://github.com/easydev-org/easy-hypervisor-os-compat/issues/1):
 
-* `illumos/solaris` and `illumos/openindiana` — both ISOs boot in `qemu-system-x86_64`
-  (q35/OVMF/stdvga, same shape) but not under ehyp: Solaris 11.4 panics in `xhci:xhci_attach` with
-  `xhci = true` and loops on `ahci-extra` (`pci1af4,1100@4: SATA disk device at port 0 does not
-  support LBA`) with `xhci = false`; the OpenIndiana GUI live root (293 MB ramdisk) fills up under
-  ehyp and lightdm crashes. Tracked in
-  [easy-hypervisor#2](https://github.com/easydev-org/easy-hypervisor/issues/2).
+* `illumos/openindiana` and `illumos/solaris` — both are **fixed** for
+  [easy-hypervisor#2](https://github.com/easydev-org/easy-hypervisor/issues/2): OpenIndiana's GUI
+  live root and Xorg SIGILL were fixed by the xHCI/AHCI/XSAVE work plus stdvga at `0:1.0` with
+  `display.ramfb = true` (its Xorg does 32-byte AVX `vmovntdq` stores to the framebuffer, which
+  KVM's MMIO emulator cannot decode; a RAM-backed BAR0 bypasses that). Solaris 11.4 installs from
+  the text ISO with `xhci = true`, `virtio-blk-legacy` and stdvga, and the installed SATA disk
+  boots to `solaris console login:` (published as `solaris-install`, smoke in
+  `systems/illumos/solaris`).
 * `android/blissos` (`android-blissos-install`) — was failing because the qcow2 image has 57k
   **deflate/zlib** compressed clusters (`compression_type=0`) and ehyp's qcow2 reader only decoded
   zstd; fixed in easy-hypervisor `fea68c8` (deflate clusters now decode). The duplicate
