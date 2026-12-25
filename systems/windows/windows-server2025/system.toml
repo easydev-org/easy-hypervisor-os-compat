@@ -9,6 +9,7 @@
         firmware = "ovmf"
         memory_mib = 4096
         vcpus = 2
+        cpu = "x86-64-v3"
         irqchip = "kernel"
         work_dir = "{work}"
         serial_log = "{serial_log}"

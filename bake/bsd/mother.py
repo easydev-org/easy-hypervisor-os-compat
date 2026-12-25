@@ -46,7 +46,7 @@ class Mother:
 firmware = "{firmware}"
 memory_mib = {memory_mib}
 vcpus = 2
-cpu = "skylake-client-v4"
+cpu = "x86-64-v3"
 work_dir = "{work}/wd"
 serial_log = "{self.serial}"
 serial_in = "{self.serial_in}"

@@ -51,7 +51,7 @@ cfg = f'''machine = "q35"
 firmware = "ovmf"
 memory_mib = 4096
 vcpus = 4
-cpu = "skylake-client-v4"
+cpu = "x86-64-v3"
 work_dir = "{work}/wd"
 serial_log = "{serial}"
 [[disks]]

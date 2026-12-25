@@ -236,7 +236,7 @@ def bake(iso: pathlib.Path, mother: pathlib.Path, work: pathlib.Path, ehyp_bin: 
 firmware = "ovmf"
 memory_mib = 2048
 vcpus = 2
-cpu = "skylake-client-v4"
+cpu = "x86-64-v3"
 work_dir = "{work}/wd"
 serial_log = "{serial}"
 serial_in = "{serial_in}"

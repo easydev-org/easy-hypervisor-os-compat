@@ -38,7 +38,7 @@ class Installer:
     """One installer VM (ISO at bootindex 0, target raw disk as virtio-blk)."""
 
     def __init__(self, work: pathlib.Path, ehyp_bin: str, iso: pathlib.Path, disk: pathlib.Path,
-                 *, memory_mib: int = 4096, vcpus: int = 4, cpu: str = "skylake-client-v4",
+                 *, memory_mib: int = 4096, vcpus: int = 4, cpu: str = "x86-64-v3",
                  extra_disks: list[pathlib.Path] | None = None,
                  cdroms: list[pathlib.Path] | None = None, width: int = 1024, height: int = 768,
                  net_mac: str = "52:54:00:56:4d:01", xhci: bool = True,

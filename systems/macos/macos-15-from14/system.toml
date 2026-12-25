@@ -28,6 +28,7 @@ machine = "q35"
 memory_mib = 12288
 memory_low_mib = 2048
 vcpus = 4
+cpu = "x86-64-v3"
 irqchip = "kernel"
 mperf_fix = true
 work_dir = "{work}"

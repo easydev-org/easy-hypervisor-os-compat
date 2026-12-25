@@ -10,6 +10,7 @@
 firmware = "bios"
 memory_mib = 3072
 vcpus = 1
+cpu = "x86-64-v3"
 work_dir = "{work}"
 serial_log = "{serial_log}"
 [[disks]]
