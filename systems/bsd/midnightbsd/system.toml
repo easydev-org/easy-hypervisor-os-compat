@@ -24,6 +24,7 @@ controller = "virtio-blk"
 
 [display]
 device = "stdvga"
+ramfb = true
 width = 1024
 height = 768
 
