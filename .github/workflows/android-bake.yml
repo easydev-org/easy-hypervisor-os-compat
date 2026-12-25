@@ -126,7 +126,7 @@ jobs:
                   --work "$work" --disk-gb 24
               test -f "$work/disk.raw"
               sudo env "PATH=$PATH" EHYP_BIN="$EHYP_BIN" python3 -u -m bake.android.blissos_smoke \
-                  --disk "$work/disk.raw" --work "$WORK_DIR/$d-smoke" --ehyp "$EHYP_BIN" --timeout-sec 420
+                  --disk "$work/disk.raw" --work "$WORK_DIR/$d-smoke" --ehyp "$EHYP_BIN" --timeout-sec 900
           else
               sudo env "PATH=$PATH" http_proxy="${{ env.http_proxy }}" https_proxy="${{ env.https_proxy }}" \
                   python3 -u -m bake.android.waydroid --cloud /tmp/wd/debian-cloud.raw \

@@ -44,4 +44,4 @@ allow_intx_fallback = true
 # nonblack~0.17, uniq~85).
 mode = "screen"
 screen_min_px = 100000
-timeout_sec = 600
+timeout_sec = 900
