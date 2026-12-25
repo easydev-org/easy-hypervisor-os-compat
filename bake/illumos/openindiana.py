@@ -24,7 +24,7 @@ def install(iso: pathlib.Path, work: pathlib.Path, ehyp_bin: str, disk_gb: int =
             password: str = "admin1", user: str = "vmuser") -> pathlib.Path:
     work.mkdir(parents=True, exist_ok=True)
     disk = new_disk(work / "disk.raw", disk_gb)
-    ins = Installer(work, ehyp_bin, iso, disk, memory_mib=8192, vcpus=4)
+    ins = Installer(work, ehyp_bin, iso, disk, memory_mib=8192, vcpus=4, ramfb=True)
     log("booting the OpenIndiana GUI live medium")
     ins.start()
     try:

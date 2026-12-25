@@ -42,7 +42,7 @@ class Installer:
                  extra_disks: list[pathlib.Path] | None = None,
                  cdroms: list[pathlib.Path] | None = None, width: int = 1024, height: int = 768,
                  net_mac: str = "52:54:00:56:4d:01", xhci: bool = True,
-                 storage: str = "virtio-blk-legacy"):
+                 storage: str = "virtio-blk-legacy", ramfb: bool = False):
         self.work = work
         self.work.mkdir(parents=True, exist_ok=True)
         self.serial = work / "serial.log"
@@ -76,6 +76,7 @@ serial_log = "{self.serial}"
 controller = "{storage}"
 [display]
 device = "stdvga"
+{"ramfb = true" if ramfb else ""}
 width = {width}
 height = {height}
 [network]

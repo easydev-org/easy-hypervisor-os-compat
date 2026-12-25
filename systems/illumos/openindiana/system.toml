@@ -19,6 +19,7 @@ overlay = false
 controller = "virtio-blk-legacy"
 [display]
 device = "stdvga"
+ramfb = true
 width = 1024
 height = 768
 [network]
