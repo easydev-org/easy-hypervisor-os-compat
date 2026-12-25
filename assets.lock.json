@@ -440,6 +440,13 @@
   "tag": "smartos-install",
   "title": "smartos-install.raw.zst"
  },
+ "solaris-install": {
+  "digest": "sha256:454184f2190d9a7500fedf4252e5f46a416d64072f08c8325d35268286058866",
+  "size": 1186085799,
+  "source": "ghcr.io/easydev-org/easy-hypervisor-os-compat:solaris-install",
+  "tag": "solaris-install",
+  "title": "solaris-install.raw.zst"
+ },
  "tribblix-install": {
   "digest": "sha256:141f61a844c7dfb155bcc73141b012bb3260de51a5e166f3219df392cf5ea5cc",
   "size": 1234539537,

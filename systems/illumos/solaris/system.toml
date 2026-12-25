@@ -1,0 +1,41 @@
+# easyvm-solaris: solaris-install (raw disk, zstd-compressed; UEFI/OVMF, VGA console).
+# Installed Oracle Solaris 11.4 (text installer, SATA disk, xhci USB keyboard) -> "solaris console login:".
+[artifact]
+ghcr = "ghcr.io/easydev-org/easy-hypervisor-os-compat:solaris-install"
+as = "solaris-install.blob"
+
+[machine]
+toml = '''
+machine = "q35"
+firmware = "ovmf"
+memory_mib = 4096
+vcpus = 4
+cpu = "x86-64-v3"
+work_dir = "{work}"
+serial_log = "{serial_log}"
+[[disks]]
+path = "{disk}"
+overlay = false
+[storage]
+controller = "ahci"
+[display]
+device = "stdvga"
+ramfb = true
+width = 1024
+height = 768
+[network]
+device = "virtio-net"
+mac = "52:54:00:56:4d:01"
+[input]
+xhci = true
+[irq]
+allow_msi = true
+allow_intx_fallback = true
+'''
+
+[smoke]
+# Solaris hands the kernel console to the VGA screen; assert the text console login prompt via OCR.
+mode = "ocr"
+marker = "solaris console login|console login"
+timeout_sec = 600
+screenshot = true
