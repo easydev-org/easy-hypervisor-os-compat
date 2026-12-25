@@ -69,7 +69,7 @@ insmod ext2
 search --no-floppy --fs-uuid --set=root {root_uuid}
 set timeout=1
 menuentry "BlissOS 16.9.7 (Android 13)" {{
-    linux /{ANDROID_DIR}/kernel root=/dev/ram0 console=tty0 console=ttyS0,115200 SRC=/{ANDROID_DIR} SETUPWIZARD=0 {extra_cmdline}
+    linux /{ANDROID_DIR}/kernel root=/dev/ram0 console=tty0 quiet SRC=/{ANDROID_DIR} SETUPWIZARD=0 {extra_cmdline}
     initrd /{ANDROID_DIR}/initrd.img
 }}
 """)
