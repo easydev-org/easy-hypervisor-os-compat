@@ -22,7 +22,7 @@ permissions:
 jobs:
   qemu:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: enable /dev/kvm
@@ -39,7 +39,7 @@ jobs:
           set -euo pipefail
           sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/azure* || true
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf zstd >/dev/null
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf zstd python3-pil python3-numpy >/dev/null
       - name: pull blissos disk
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -54,7 +54,7 @@ jobs:
           REPEATS: ${{ inputs.repeats }}
           VCPUS: ${{ inputs.vcpus }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p /tmp/bl/runs
           for i in $(seq 1 "$REPEATS"); do
             d=/tmp/bl/runs/$i
@@ -73,17 +73,30 @@ jobs:
               -serial file:"$d/serial.log" -monitor unix:"$d/mon.sock",server,nowait -no-reboot \
               > "$d/qemu.log" 2>&1 &
             qpid=$!
-            ok=0
-            for t in $(seq 1 60); do
+            for t in $(seq 1 24); do
               sleep 5
-              if grep -aqE "Select a Home app|zygote|SurfaceFlinger" "$d/serial.log" 2>/dev/null; then ok=1; break; fi
-              if grep -aqE "rcu_preempt detected stalls|soft lockup" "$d/serial.log" 2>/dev/null; then break; fi
               kill -0 "$qpid" 2>/dev/null || break
             done
+            # final screendump via the monitor
+            python3 - "$d/mon.sock" "$d/final.ppm" <<'PY' || true
+import socket, sys, time
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1]); time.sleep(0.3); s.recv(4096)
+s.sendall(("screendump %s\n" % sys.argv[2]).encode()); time.sleep(1.0)
+PY
             kill -9 "$qpid" 2>/dev/null || true
-            rcu=$(grep -acE "rcu_preempt detected stalls" "$d/serial.log" || true)
-            sl=$(grep -acE "soft lockup" "$d/serial.log" || true)
-            last=$(tr -d '\000' < "$d/serial.log" | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' | tr -d '\r' | grep -aE '^\[ *[0-9]+\\.' | tail -1 | cut -c1-110)
-            echo "=== run $i ok=$ok rcu=$rcu softlockup=$sl last: $last"
+            pkill -9 -f "qemu-system-x86_64.*$d" 2>/dev/null || true
+            rcu=$(grep -acE "rcu_preempt detected stalls" "$d/serial.log" 2>/dev/null || true)
+            sl=$(grep -acE "soft lockup" "$d/serial.log" 2>/dev/null || true)
+            px=$(python3 - "$d/final.ppm" <<'PY' || echo -1
+import sys
+from PIL import Image
+import numpy as np
+im = Image.open(sys.argv[1]).convert("RGB"); a = np.asarray(im)
+print(int((a.sum(2) > 30).sum()))
+PY
+)
+            last=$(tr -d '\000' < "$d/serial.log" 2>/dev/null | sed 's/\x1b\[[0-9;]*[A-Za-z]//g' | tr -d '\r' | grep -aE '^\[ *[0-9]+\.' | tail -1 | cut -c1-110)
+            echo "=== run $i rcu=$rcu softlockup=$sl nonblack_px=$px last: $last"
             rm -f "$d/disk.raw"
           done
