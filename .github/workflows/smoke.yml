@@ -101,6 +101,8 @@ jobs:
           sudo modprobe kvm_intel 2>/dev/null || sudo modprobe kvm_amd 2>/dev/null || true
           test -c /dev/kvm || { echo "::error::/dev/kvm missing"; exit 1; }
           sudo chmod 666 /dev/kvm || true
+          sudo mount -t debugfs none /sys/kernel/debug 2>/dev/null || true
+          sudo chmod -R a+rX /sys/kernel/debug/kvm 2>/dev/null || true
           ls -l /dev/kvm
 
       - name: apt deps (no qemu)
