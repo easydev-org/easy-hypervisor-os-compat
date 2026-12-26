@@ -18,7 +18,6 @@ memory_mib = 3072
 vcpus = 2
 cpu = "x86-64-v3"
 legacy_pci_config = true
-irqchip = "split"
 work_dir = "{work}"
 serial_log = "{serial_log}"
 [[disks]]
@@ -39,6 +38,8 @@ xhci = true
 [irq]
 allow_msi = true
 allow_intx_fallback = true
+[acpi]
+madt_xapic = true
 '''
 
 [smoke]
