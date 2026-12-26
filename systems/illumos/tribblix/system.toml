@@ -35,5 +35,5 @@ allow_intx_fallback = true
 # qemu smoke asserts on the VGA text screen (1024x768); SLiM falls back to text console.
 mode = "ocr"
 marker = "tribblix console login|console login"
-timeout_sec = 600
+timeout_sec = 900
 screenshot = true

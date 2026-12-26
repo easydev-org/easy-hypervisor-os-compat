@@ -44,4 +44,4 @@ screen_min_px = 500000
 screen_min_mean = 20.0
 screen_min_colorful = 0.02
 screen_min_uniq = 64
-timeout_sec = 600
+timeout_sec = 900

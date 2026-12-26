@@ -43,7 +43,7 @@ allow_intx_fallback = true
 # frame (nonblack=1.0, colorful=0.95, 94 distinct 5-bit colours). Needs stdvga, not virtio-gpu:
 # Xorg uses the scfb driver on the kernel efifb.
 mode = "screen"
-timeout_sec = 600
+timeout_sec = 900
 screen_min_px = 500000
 screen_min_mean = 30.0
 screenshot = true

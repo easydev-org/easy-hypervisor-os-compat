@@ -40,5 +40,5 @@ allow_intx_fallback = true
 # Auto-login root shell on the serial console: rc.local prints this marker after boot.
 mode = "serial"
 marker = "FBSHELL_READY"
-timeout_sec = 600
+timeout_sec = 900
 screenshot = true

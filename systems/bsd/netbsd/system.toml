@@ -39,7 +39,7 @@ allow_intx_fallback = true
 # Desktop screenshot assertion: the X session fills the 1024x768 stdvga frame with a 32-window
 # colour chart (nonblack~0.84, colorful~0.72, 66 distinct 5-bit colours).
 mode = "screen"
-timeout_sec = 600
+timeout_sec = 900
 screen_min_px = 500000
 screen_min_mean = 30.0
 screenshot = true

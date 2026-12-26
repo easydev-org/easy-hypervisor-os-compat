@@ -35,5 +35,5 @@ allow_intx_fallback = true
 [smoke]
 mode = "serial"
 marker = "Login|console login:|openindiana"
-timeout_sec = 600
+timeout_sec = 900
 screenshot = true

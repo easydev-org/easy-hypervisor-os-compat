@@ -164,7 +164,7 @@ def machine_cfg(work: pathlib.Path, disk: pathlib.Path) -> str:
     return f'''machine = "q35"
 firmware = "ovmf"
 memory_mib = 3072
-vcpus = 2
+vcpus = 1
 cpu = "x86-64-v3"
 legacy_pci_config = true
 work_dir = "{work}/wd"

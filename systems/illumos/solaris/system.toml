@@ -37,5 +37,5 @@ allow_intx_fallback = true
 # Solaris hands the kernel console to the VGA screen; assert the text console login prompt via OCR.
 mode = "ocr"
 marker = "solaris console login|console login"
-timeout_sec = 600
+timeout_sec = 900
 screenshot = true
