@@ -15,7 +15,7 @@ memory_mib = 3072
 # and intermittently with 2 vCPUs (rcu_preempt starved for tens of seconds, soft lockup on
 # swapper); 1 vCPU reached the Android home chooser in ~180s with zero rcu/soft-lockup messages
 # even on a loaded host.
-vcpus = 1
+vcpus = 2
 cpu = "x86-64-v3"
 legacy_pci_config = true
 work_dir = "{work}"
