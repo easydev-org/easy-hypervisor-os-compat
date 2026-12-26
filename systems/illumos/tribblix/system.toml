@@ -29,6 +29,11 @@ xhci = true
 [irq]
 allow_msi = true
 allow_intx_fallback = true
+[cpu_features]
+# The closed x86-64-v3 model is Intel Haswell (family 6 model 0x3c). On an AMD CI host
+# CPUID.0 follows the host (AuthenticAMD), and illumos's AMD path kills init in a loop
+# ("init(8) exited on fatal signal 9"); pin the vendor to match the model.
+cpu_vendor = "GenuineIntel"
 '''
 
 [smoke]
