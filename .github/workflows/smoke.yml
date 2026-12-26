@@ -127,6 +127,7 @@ jobs:
           EHYP_BIN: ${{ runner.temp }}/ehyp/ehyp
           WORK: ${{ runner.temp }}/work
           CACHE: "1"
+          EHYP_VCPU_WATCH: "5"
         run: |
           set -euo pipefail
           chmod +x "$EHYP_BIN"
