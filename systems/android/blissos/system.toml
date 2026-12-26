@@ -16,7 +16,7 @@ memory_mib = 3072
 # swapper); 1 vCPU reached the Android home chooser in ~180s with zero rcu/soft-lockup messages
 # even on a loaded host.
 vcpus = 2
-cpu = "x86-64-v3"
+cpu = "host"
 legacy_pci_config = true
 work_dir = "{work}"
 serial_log = "{serial_log}"
@@ -38,8 +38,6 @@ xhci = true
 [irq]
 allow_msi = true
 allow_intx_fallback = true
-[acpi]
-madt_xapic = true
 '''
 
 [smoke]
