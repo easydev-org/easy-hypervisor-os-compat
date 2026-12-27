@@ -11,11 +11,12 @@ toml = '''
 machine = "q35"
 firmware = "ovmf"
 memory_mib = 3072
-# 1 vCPU: BlissOS's 6.1 xanmod kernel soft-locks with 4 vCPUs (rcu_preempt stalled on CPU#3)
-# and intermittently with 2 vCPUs (rcu_preempt starved for tens of seconds, soft lockup on
-# swapper); 1 vCPU reached the Android home chooser in ~180s with zero rcu/soft-lockup messages
-# even on a loaded host.
-vcpus = 1
+# 2 vCPUs: the rcu_preempt stalls that used to make 2+ vCPUs unusable came from the
+# virtio-vga BAR0 being MMIO-trapped: every fbcon glyph store was a VM exit, so the guest spent
+# minutes inside KVM's MMIO emulator with interrupts off and its cross-CPU protocol
+# (smp_call_function / text_poke / RCU) drifted out of sync. ehyp now RAM-backs the BAR0 like
+# qemu (see machine_pc.rs), which brings the same boot from 98-436s down to 2.6-3.3s.
+vcpus = 2
 cpu = "x86-64-v3"
 legacy_pci_config = true
 work_dir = "{work}"
